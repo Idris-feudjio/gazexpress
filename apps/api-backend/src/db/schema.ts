@@ -74,6 +74,39 @@ export const users = pgTable('users', {
   creeLe: creeLe(),
 });
 
+/** Un code OTP envoyé par SMS. Seul le plus récent d'un numéro est valable. Le code n'est stocké que haché. */
+export const otpRequests = pgTable(
+  'otp_requests',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    telephone: text('telephone').notNull(),
+    codeHash: text('code_hash').notNull(),
+    tentatives: integer('tentatives').notNull().default(0),
+    expireLe: timestamp('expire_le', { withTimezone: true }).notNull(),
+    consommeLe: timestamp('consomme_le', { withTimezone: true }),
+    creeLe: creeLe(),
+  },
+  (t) => [index('otp_telephone_idx').on(t.telephone, t.creeLe)],
+);
+
+/**
+ * Une connexion d'un appareil. Le jeton de renouvellement vaut `<id>.<secret>` ;
+ * seul le haché du secret courant est stocké, et il change à chaque renouvellement.
+ */
+export const sessions = pgTable(
+  'sessions',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: uuid('user_id').notNull().references(() => users.id),
+    secretHash: text('secret_hash').notNull(),
+    expireLe: timestamp('expire_le', { withTimezone: true }).notNull(),
+    revoqueLe: timestamp('revoque_le', { withTimezone: true }),
+    creeLe: creeLe(),
+    utiliseLe: timestamp('utilise_le', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index('sessions_user_idx').on(t.userId)],
+);
+
 // ---------------------------------------------------------------------------
 // Réseau : zones, dépôts, stock, tarifs
 // ---------------------------------------------------------------------------

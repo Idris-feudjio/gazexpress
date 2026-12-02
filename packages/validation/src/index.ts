@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import {
+  EspaceApp,
   FORMATS_KG,
   ModePaiement,
   Operateur,
@@ -69,3 +70,33 @@ export const demandeRetraitSchema = z.object({
   cleIdempotence: z.uuid(),
 });
 export type DemandeRetrait = z.infer<typeof demandeRetraitSchema>;
+
+// ---------------------------------------------------------------------------
+// Authentification par OTP
+// ---------------------------------------------------------------------------
+
+export const espaceApp = z.enum(Object.values(EspaceApp) as [EspaceApp, ...EspaceApp[]]);
+
+/** Code OTP : exactement 6 chiffres (espaces tolérés à la saisie). */
+export const codeOtp = z
+  .string()
+  .transform((v) => v.replace(/\s/g, ''))
+  .pipe(z.string().regex(/^\d{6}$/, 'Le code contient 6 chiffres'));
+
+export const demandeOtpSchema = z.object({
+  telephone: telephoneCameroun,
+  espace: espaceApp,
+});
+export type DemandeOtp = z.infer<typeof demandeOtpSchema>;
+
+export const verificationOtpSchema = z.object({
+  telephone: telephoneCameroun,
+  espace: espaceApp,
+  code: codeOtp,
+});
+export type VerificationOtp = z.infer<typeof verificationOtpSchema>;
+
+export const rafraichissementSchema = z.object({
+  jetonRenouvellement: z.string().min(1),
+});
+export type Rafraichissement = z.infer<typeof rafraichissementSchema>;

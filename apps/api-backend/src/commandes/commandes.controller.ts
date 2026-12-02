@@ -1,12 +1,14 @@
-import { BadRequestException, Body, Controller, Get, Headers, Param, ParseUUIDPipe, Post } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Get, Inject, Param, ParseUUIDPipe, Post } from '@nestjs/common';
 import { transitionsDepuis } from '@gazexpress/business-rules';
-import { Acteur, StatutCommande } from '@gazexpress/shared-types';
+import type { StatutCommande } from '@gazexpress/shared-types';
 import { demandeTransitionSchema, statutCommande } from '@gazexpress/validation';
+import { Utilisateur, type UtilisateurConnecte } from '../auth/decorateurs.js';
+import { valider } from '../commun/valider.js';
 import { CommandesService } from './commandes.service.js';
 
 @Controller('commandes')
 export class CommandesController {
-  constructor(private readonly service: CommandesService) {}
+  constructor(@Inject(CommandesService) private readonly service: CommandesService) {}
 
   /** Transitions possibles depuis un statut (utile aux apps pour afficher les bons boutons). */
   @Get('transitions/:statut')
@@ -22,21 +24,15 @@ export class CommandesController {
   }
 
   /**
-   * Changement de statut.
-   * Provisoire : l'acteur est lu dans l'en-tête `x-acteur` en attendant l'authentification JWT.
+   * Changement de statut. L'acteur est le rôle de l'utilisateur connecté ;
+   * la table des transitions décide s'il a le droit de faire ce changement.
    */
   @Post(':id/transitions')
   transitionner(
     @Param('id', new ParseUUIDPipe()) id: string,
     @Body() corps: unknown,
-    @Headers('x-acteur') acteurBrut?: string,
+    @Utilisateur() utilisateur: UtilisateurConnecte,
   ) {
-    const demande = demandeTransitionSchema.safeParse(corps);
-    if (!demande.success) throw new BadRequestException(demande.error.issues);
-    const acteurs = Object.values(Acteur) as string[];
-    if (!acteurBrut || !acteurs.includes(acteurBrut)) {
-      throw new BadRequestException(`En-tête x-acteur attendu parmi : ${acteurs.join(', ')}`);
-    }
-    return this.service.transitionner(id, demande.data, acteurBrut as Acteur);
+    return this.service.transitionner(id, valider(demandeTransitionSchema, corps), utilisateur.role, utilisateur.id);
   }
 }

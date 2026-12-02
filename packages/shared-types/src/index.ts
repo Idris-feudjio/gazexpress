@@ -66,6 +66,18 @@ export const Role = {
 } as const;
 export type Role = (typeof Role)[keyof typeof Role];
 
+/**
+ * Application depuis laquelle on se connecte. Elle fixe les rôles admis :
+ * CLIENT → CLIENT (créé à la première connexion) ; PARTENAIRE → LIVREUR (créé) ou GERANT_DEPOT (existant) ;
+ * ADMIN → ADMIN (existant).
+ */
+export const EspaceApp = {
+  CLIENT: 'CLIENT',
+  PARTENAIRE: 'PARTENAIRE',
+  ADMIN: 'ADMIN',
+} as const;
+export type EspaceApp = (typeof EspaceApp)[keyof typeof EspaceApp];
+
 /** Qui déclenche une transition : un rôle humain ou le système (tâches planifiées). */
 export const Acteur = { ...Role, SYSTEME: 'SYSTEME' } as const;
 export type Acteur = (typeof Acteur)[keyof typeof Acteur];

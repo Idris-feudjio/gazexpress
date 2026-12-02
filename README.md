@@ -45,12 +45,21 @@ Après la première installation, lancez `npx expo install --check` dans chaque 
 ### Base de données
 
 ```bash
-# 1. activer PostGIS (une fois)
-docker exec -i gazexpress-postgres psql -U gazexpress -d gazexpress < apps/api-backend/drizzle/0000_postgis.sql
-# 2. générer puis appliquer les migrations depuis le schéma Drizzle
-pnpm --filter @gazexpress/api-backend db:generate
-pnpm --filter @gazexpress/api-backend db:migrate
+pnpm --filter @gazexpress/api-backend db:migrate     # applique les migrations (PostGIS compris)
+pnpm --filter @gazexpress/api-backend test:e2e       # tests de bout en bout, contre cette base
 ```
+
+Après une modification de `src/db/schema.ts`, générez la migration avec `db:generate`, puis relisez-la : drizzle-kit écrit `geometry(point)` sans système de coordonnées, à remplacer par `geometry(Point, 4326)`.
+
+### Connexion (OTP)
+
+Toutes les routes de l'API exigent un jeton, sauf `/sante` et `/auth/*`. Pour se connecter :
+
+1. `POST /auth/otp/demande` avec `{ "telephone": "690123412", "espace": "CLIENT" }` (`PARTENAIRE` pour livreurs et gérants, `ADMIN` pour le portail).
+2. En développement, aucun SMS ne part : le code s'affiche dans les logs de l'API (`[SMS factice]`).
+3. `POST /auth/otp/verification` avec le même corps plus `"code"` : renvoie `jetonAcces` (15 min, en-tête `Authorization: Bearer …`) et `jetonRenouvellement` (30 jours, à échanger sur `POST /auth/renouvellement`).
+
+Un numéro inconnu devient un compte CLIENT (app client) ou LIVREUR (app partenaire). Les gérants et admins doivent être créés en base au préalable.
 
 ## Règles de travail
 

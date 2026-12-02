@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { creerCommandeSchema, telephoneCameroun } from '../src/index.js';
+import { creerCommandeSchema, demandeOtpSchema, telephoneCameroun, verificationOtpSchema } from '../src/index.js';
 
 describe('téléphone camerounais', () => {
   it('normalise les formats courants', () => {
@@ -41,5 +41,21 @@ describe('création de commande', () => {
 
   it('refuse un format inexistant', () => {
     expect(creerCommandeSchema.safeParse({ ...base, format: 10, modePaiement: 'ESPECES' }).success).toBe(false);
+  });
+});
+
+describe('authentification OTP', () => {
+  it('normalise le numéro et le code', () => {
+    expect(verificationOtpSchema.parse({ telephone: '690 12 34 12', espace: 'CLIENT', code: '123 456' })).toEqual({
+      telephone: '+237690123412',
+      espace: 'CLIENT',
+      code: '123456',
+    });
+  });
+
+  it('refuse un code mal formé ou un espace inconnu', () => {
+    expect(verificationOtpSchema.safeParse({ telephone: '690123412', espace: 'CLIENT', code: '12345' }).success).toBe(false);
+    expect(verificationOtpSchema.safeParse({ telephone: '690123412', espace: 'CLIENT', code: '12a456' }).success).toBe(false);
+    expect(demandeOtpSchema.safeParse({ telephone: '690123412', espace: 'LIVREUR' }).success).toBe(false);
   });
 });
