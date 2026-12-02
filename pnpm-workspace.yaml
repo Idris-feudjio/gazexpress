@@ -1,0 +1,9 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+
+onlyBuiltDependencies:
+  - esbuild
+
+# React Native (Metro) a besoin d un node_modules a plat dans un monorepo pnpm.
+nodeLinker: hoisted

@@ -1,0 +1,24 @@
+{
+  "name": "gazexpress",
+  "private": true,
+  "version": "0.1.0",
+  "description": "GazExpress — livraison de gaz à domicile (monorepo)",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "turbo run build",
+    "dev": "turbo run dev",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "lint": "turbo run lint",
+    "db:up": "docker compose up -d",
+    "db:down": "docker compose down"
+  },
+  "devDependencies": {
+    "turbo": "^2.11.13",
+    "typescript": "~6.0.3",
+    "prettier": "^3.4.2"
+  }
+}
