@@ -25,3 +25,6 @@ Thumbs.db
 .idea/
 .vscode/*
 !.vscode/extensions.json
+
+# Liens créés par l installateur de skills (pointent vers .agents/skills)
+.claude/skills/
