@@ -1,0 +1,1366 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PRD — GazExpress MVP : pilote de livraison de gaz domestique</title>
+<style>
+:root{
+  --primary:#C93A0E;--primaryPressed:#A62E0A;--primaryText:#9A2F0B;--primarySoft:#FFF0E6;
+  --flame:#F26A1B;--amber:#F59E0B;--ink:#1C1512;--inkMuted:#6B5F58;--border:#EDE5DE;
+  --bg:#FBF7F3;--surface:#FFFFFF;--surfaceMuted:#F3EDE8;--success:#15803D;--successSoft:#DCFCE7;
+  --danger:#B91C1C;--dangerSoft:#FDF0EE;--warningSoft:#FEF3C7;--warningText:#78350F;
+  --r12:12px;--r14:14px;--r16:16px;--r20:20px;--r24:24px;
+  --font:"Sora","Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --fontText:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--fontText);font-size:16px;line-height:1.6;overflow-x:hidden}
+h1,h2,h3,h4{font-family:var(--font);font-weight:700;line-height:1.25;margin:0 0 12px}
+h1{font-size:clamp(26px,4.2vw,40px);letter-spacing:-.01em}
+h2{font-size:clamp(22px,3vw,28px);margin-top:8px}
+h3{font-size:19px;margin-top:28px}
+h4{font-size:16px;margin:0}
+p{margin:0 0 12px}
+ul,ol{margin:0 0 12px;padding-left:22px}
+li{margin:4px 0}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;font-size:.86em;background:var(--surfaceMuted);border:1px solid var(--border);border-radius:6px;padding:1px 5px;word-break:break-word}
+a{color:var(--primaryText);text-decoration-thickness:1px;text-underline-offset:2px}
+a:hover{color:var(--primaryPressed)}
+:focus-visible{outline:3px solid var(--flame);outline-offset:2px;border-radius:4px}
+.skip{position:absolute;left:-999px;top:8px;background:var(--ink);color:#fff;padding:8px 12px;border-radius:8px;z-index:100}
+.skip:focus{left:8px}
+
+/* Layout */
+.layout{display:grid;grid-template-columns:240px minmax(0,1fr);gap:40px;max-width:1240px;margin:0 auto;padding:0 24px 64px}
+.toc{min-width:0;position:sticky;top:20px;align-self:start;max-height:calc(100vh - 40px);overflow:auto;padding:20px 0}
+.toc p{font-family:var(--font);font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--inkMuted);margin:0 0 8px 12px}
+.toc ol{list-style:none;padding:0;margin:0}
+.toc li{margin:2px 0}
+.toc a{display:block;padding:7px 12px;border-radius:var(--r12);text-decoration:none;color:var(--ink);font-size:14px;line-height:1.35;border-left:3px solid transparent}
+.toc a small{display:block;color:var(--inkMuted);font-size:12px}
+.toc a:hover{background:var(--surfaceMuted)}
+.toc a.active{background:var(--primarySoft);border-left-color:var(--primary);color:var(--primaryText);font-weight:600}
+main{min-width:0;overflow-x:clip}
+section{scroll-margin-top:24px;padding-top:28px;margin-top:20px;border-top:1px solid var(--border)}
+[id]{scroll-margin-top:24px}
+.sec-label{display:inline-block;font-size:12px;font-weight:600;color:var(--inkMuted);letter-spacing:.04em;text-transform:uppercase;margin-bottom:4px}
+
+/* Header */
+.hero{padding:36px 0 8px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--primaryText);background:var(--primarySoft);border-radius:999px;padding:4px 12px;margin-bottom:16px}
+.eyebrow .dot{width:8px;height:8px;border-radius:50%;background:var(--flame)}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;border:1px solid var(--border);background:var(--surface);border-radius:999px;padding:4px 12px;color:var(--ink)}
+.chip b{font-weight:700}
+.chip.final{background:var(--successSoft);border-color:#bfe8cc;color:#14532D}
+.sources{font-size:14px;color:var(--inkMuted)}
+.sources summary{cursor:pointer;font-weight:600;color:var(--ink)}
+.sources ul{columns:2;column-gap:24px;margin-top:8px}
+@media (max-width:640px){.sources ul{columns:1}}
+
+/* Brief */
+.brief{background:var(--surface);border:1px solid var(--border);border-radius:var(--r24);padding:24px;margin:16px 0 8px;box-shadow:0 1px 0 rgba(28,21,18,.03)}
+.brief h2{font-size:20px;margin:0 0 8px}
+.thesis{font-size:17px;line-height:1.55;max-width:70ch}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:12px;margin-top:18px}
+.kpi{background:var(--bg);border:1px solid var(--border);border-radius:var(--r16);padding:14px 16px}
+.kpi .n{font-family:var(--font);font-weight:700;font-size:30px;line-height:1.1;color:var(--primary)}
+.kpi .l{font-size:13px;color:var(--inkMuted);margin-top:4px}
+.kpi.accent{background:var(--primarySoft);border-color:#f6d2bd}
+.kpi.accent .n{font-size:22px;color:var(--primaryText)}
+.brief-notes{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:16px;font-size:14px}
+.brief-notes span b{color:var(--primaryText)}
+
+/* Generic blocks */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r20);padding:20px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.note{background:var(--surfaceMuted);border-radius:var(--r14);padding:12px 16px;font-size:15px;margin:12px 0}
+.hyp{display:inline-block;font-size:12px;font-weight:700;color:var(--warningText);background:var(--warningSoft);border:1px dashed #E9B949;border-radius:999px;padding:0 8px;line-height:20px;vertical-align:1px;white-space:nowrap}
+.hyp a{color:var(--warningText)}
+.tag{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:0 9px;line-height:22px;white-space:nowrap}
+.tag.ok{background:var(--successSoft);color:#14532D}
+.tag.prop{background:var(--warningSoft);color:var(--warningText)}
+.tag.prim{background:var(--primary);color:#fff}
+.tag.soft{background:var(--primarySoft);color:var(--primaryText)}
+.tag.muted{background:var(--surfaceMuted);color:var(--inkMuted)}
+.tag.danger{background:var(--dangerSoft);color:var(--danger)}
+.idbadge{font-family:var(--font);font-weight:700;font-size:13px;color:#fff;background:var(--ink);border-radius:8px;padding:2px 8px;white-space:nowrap}
+
+/* Tables */
+.table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:var(--r16);background:var(--surface);margin:12px 0 16px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:11px 14px;border-bottom:1px solid var(--border)}
+thead th{background:var(--surfaceMuted);font-family:var(--font);font-size:13px;font-weight:700;color:var(--ink);white-space:nowrap}
+tbody tr:last-child td,tbody tr:last-child th{border-bottom:0}
+tbody th{font-weight:700}
+.wide{min-width:720px}
+
+/* Actors */
+.actors{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:16px 0}
+.actor{background:var(--surface);border:1px solid var(--border);border-radius:var(--r16);padding:16px}
+.actor h4{color:var(--primaryText);margin-bottom:6px}
+.actor p{margin:0;font-size:15px}
+
+/* OKRs */
+.defs{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:12px 0 20px}
+.defs .card{padding:16px}
+.defs h3{margin-top:0;font-size:14px;color:var(--inkMuted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px}
+.defs ul{margin:0;padding-left:18px;font-size:15px}
+.obj{margin:26px 0 8px;display:flex;gap:10px;align-items:baseline}
+.obj .o{font-family:var(--font);font-weight:700;color:#fff;background:var(--primary);border-radius:8px;padding:1px 8px;font-size:14px}
+.okrs{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.okr{background:var(--surface);border:1px solid var(--border);border-radius:var(--r20);padding:18px;display:flex;flex-direction:column;gap:10px}
+.okr-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.okr-head h4{font-size:16px}
+.okr .measure{font-size:14.5px;margin:0;color:var(--ink)}
+.ladder{list-style:none;padding:0;margin:4px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;align-items:end}
+.ladder li{margin:0;border-radius:var(--r12);padding:8px 10px;display:flex;flex-direction:column;justify-content:flex-end;position:relative}
+.ladder .tier{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.ladder .val{font-family:var(--font);font-weight:700;font-size:15px;line-height:1.25;margin-top:2px}
+.ladder .t1{min-height:60px;background:var(--warningSoft);color:var(--warningText)}
+.ladder .t2{min-height:76px;background:var(--primarySoft);color:var(--primaryText)}
+.ladder .t3{min-height:92px;background:var(--successSoft);color:#14532D}
+.ladder li.req{outline:2px solid var(--ink);outline-offset:-2px}
+.ladder li.req::before{content:"seuil de succès";position:absolute;top:-9px;left:8px;background:var(--ink);color:#fff;font-size:10px;font-weight:700;letter-spacing:.03em;border-radius:6px;padding:0 6px;line-height:17px}
+.okr dl{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;margin:4px 0 0;font-size:13.5px}
+.okr dt{color:var(--inkMuted)}
+.okr dd{margin:0}
+.ladder-legend{display:flex;flex-wrap:wrap;gap:10px 18px;font-size:14px;margin:8px 0 4px}
+.ladder-legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{display:inline-block;width:14px;height:14px;border-radius:4px}
+.sw.t1{background:var(--warningSoft);border:1px solid #E9B949}
+.sw.t2{background:var(--primarySoft);border:1px solid #f0b896}
+.sw.t3{background:var(--successSoft);border:1px solid #9ad8ae}
+.sw.req{background:#fff;border:2px solid var(--ink)}
+.rule{border:2px solid var(--primary);background:var(--primarySoft);border-radius:var(--r20);padding:20px 22px;margin:20px 0}
+.rule h3{margin:0 0 10px;color:var(--primaryText);font-size:18px}
+.rule .verdicts{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.rule .v{background:var(--surface);border-radius:var(--r14);padding:12px 14px;font-size:15px}
+.rule .v b.ok{color:var(--success)}
+.rule .v b.ko{color:var(--danger)}
+.today{border-left:4px solid var(--amber);background:var(--warningSoft);color:var(--warningText);border-radius:var(--r12);padding:10px 14px;margin:16px 0;font-size:15px}
+.today a{color:var(--warningText)}
+.counter{display:grid;gap:8px;margin:8px 0}
+.counter li{list-style:none}
+.counter{padding:0}
+.counter li{background:var(--surface);border:1px solid var(--border);border-radius:var(--r12);padding:10px 14px;font-size:15px;margin:0}
+
+/* Scope */
+.scope-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin:12px 0}
+.scope-cols .card h4{margin-bottom:8px}
+.scope-cols ul{font-size:15px;margin:0}
+.never{border-color:#f3c9c3;background:var(--dangerSoft)}
+.never h4{color:var(--danger)}
+.mvp{border:2px solid var(--primary);border-radius:var(--r20);background:var(--surface);padding:18px 20px;margin:16px 0}
+.mvp h3{margin:0 0 8px;font-size:18px}
+.chain{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0 4px}
+.chain .e{font-family:var(--font);font-weight:700;font-size:13px;border-radius:8px;padding:3px 9px;background:var(--primarySoft);color:var(--primaryText);border:1px solid #f0b896;text-decoration:none}
+.chain .e.out{background:var(--surface);color:var(--inkMuted);border:1px dashed var(--inkMuted)}
+.chain .arr{color:var(--inkMuted);font-size:13px}
+
+/* Invariants */
+.invs{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;margin-top:14px}
+.inv{background:var(--surface);border:1px solid var(--border);border-radius:var(--r16);padding:16px;border-top:5px solid var(--amber)}
+.inv.applied{border-top-color:var(--success)}
+.inv-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.inv-head h3{font-size:15.5px;flex:1 1 160px;margin:0}
+.inv p,.inv ul{font-size:14.5px;margin-bottom:6px}
+.inv ul{padding-left:18px}
+
+/* Figures */
+figure{margin:16px 0 20px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r20);padding:16px}
+figure svg{display:block;width:100%;height:auto}
+figcaption{font-size:14px;color:var(--inkMuted);margin-top:10px}
+.fig-scroll{overflow-x:auto}
+.fig-scroll svg{min-width:640px}
+svg text{font-family:var(--fontText)}
+svg .ttl{font-family:var(--font);font-weight:700}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13.5px;margin-top:10px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.lg{display:inline-block;width:18px;height:12px;border-radius:4px}
+.lg.mvp{background:var(--primarySoft);border:2px solid var(--primary)}
+.lg.out{background:#fff;border:2px dashed var(--inkMuted)}
+
+/* Journeys */
+.journeys{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:12px;margin-top:12px}
+.uj{background:var(--surface);border:1px solid var(--border);border-radius:var(--r16);padding:16px}
+.uj h3{font-size:16.5px;margin:0 0 8px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.uj ol{font-size:15px;margin:0;padding-left:20px}
+.uj.lead{grid-column:1/-1}
+
+/* Epics */
+.epics{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;margin-top:16px}
+.epic{background:var(--surface);border:1px solid var(--border);border-radius:var(--r20);padding:18px;display:flex;flex-direction:column;gap:8px;border-left:6px solid var(--primary)}
+.epic.out{border-left:6px dashed var(--inkMuted)}
+.epic-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.epic-head h3{font-size:17px;margin:0;flex:1 1 180px}
+.epic-badges{display:flex;flex-wrap:wrap;gap:6px}
+.epic p{font-size:15px;margin:0}
+.epic ul{font-size:15px;margin:0}
+.epic dl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:4px 0 0;font-size:14.5px}
+.epic dt{color:var(--inkMuted);font-weight:600}
+.epic dd{margin:0}
+.done{background:var(--successSoft);border-radius:var(--r12);padding:8px 12px;font-size:14.5px}
+.done b{color:#14532D}
+details.saved{border:1px solid var(--border);border-radius:var(--r12);background:var(--bg)}
+details.saved summary{cursor:pointer;padding:8px 12px;font-weight:600;font-size:14px;color:var(--primaryText)}
+details.saved ul{padding:0 14px 10px 32px;font-size:14.5px}
+.firstcall{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:18px 0}
+.firstcall .card{padding:16px}
+.firstcall h3{margin-top:0;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--inkMuted);margin-bottom:6px}
+.firstcall p{margin:0;font-size:15px}
+.firstcall .crit{border:2px solid var(--danger);background:var(--dangerSoft)}
+
+/* OQ */
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+.filters button{font:inherit;font-size:14px;border:1px solid var(--border);background:var(--surface);color:var(--ink);border-radius:999px;padding:6px 14px;cursor:pointer;min-height:36px}
+.filters button[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.filters button:hover{border-color:var(--inkMuted)}
+.oq-table tr.crit td,.oq-table tr.crit th{background:#FFF7F2}
+.oq-table tr.top td,.oq-table tr.top th{background:var(--dangerSoft)}
+.oq-table tr.top th{box-shadow:inset 5px 0 0 var(--danger)}
+.oq-table tr.crit:not(.top) th{box-shadow:inset 5px 0 0 var(--flame)}
+.oq-table tr[hidden]{display:none}
+.when{display:inline-block;font-size:13px;font-weight:600;background:var(--surfaceMuted);border-radius:8px;padding:1px 8px;white-space:nowrap}
+.oq-count{font-size:14px;color:var(--inkMuted)}
+
+/* Assumptions */
+.assume-intro{border:1px dashed #E9B949;background:var(--warningSoft);color:var(--warningText);border-radius:var(--r16);padding:14px 18px;font-size:15px}
+.assumptions{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px;margin-top:14px}
+.assumptions li{margin:0;background:var(--surface);border:1px dashed #D9C2A5;border-radius:var(--r14);padding:12px 14px;font-size:15px}
+.assumptions .where{display:block;font-size:13px;color:var(--inkMuted);margin-top:4px}
+.assumptions .head{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:4px}
+
+/* Ref links + tooltip */
+a.ref{font-weight:600;white-space:nowrap;position:relative}
+@media (hover:hover){
+  a.ref:hover::after{content:attr(data-tip);position:absolute;left:0;bottom:calc(100% + 6px);width:max-content;max-width:260px;white-space:normal;background:var(--ink);color:#fff;font-size:12.5px;font-weight:500;line-height:1.35;padding:5px 9px;border-radius:8px;z-index:30;pointer-events:none;box-shadow:0 4px 14px rgba(28,21,18,.18)}
+}
+a.ref:focus-visible::after{content:attr(data-tip);position:absolute;left:0;bottom:calc(100% + 6px);width:max-content;max-width:260px;white-space:normal;background:var(--ink);color:#fff;font-size:12.5px;font-weight:500;line-height:1.35;padding:5px 9px;border-radius:8px;z-index:30;pointer-events:none}
+:target{animation:flash 1.6s ease-out 1}
+@keyframes flash{0%{box-shadow:0 0 0 4px var(--flame)}100%{box-shadow:0 0 0 4px transparent}}
+@media (prefers-reduced-motion:reduce){:target{animation:none;outline:3px solid var(--flame)}}
+
+footer{margin-top:40px;font-size:13px;color:var(--inkMuted)}
+
+/* Mobile */
+@media (max-width:900px){
+  .layout{grid-template-columns:minmax(0,1fr);gap:0;padding:0 16px 48px}
+  .toc{position:sticky;top:0;z-index:40;max-height:none;overflow:visible;padding:0;margin:0 -16px;background:rgba(251,247,243,.96);border-bottom:1px solid var(--border);backdrop-filter:blur(6px)}
+  .toc p{display:none}
+  .toc ol{display:flex;overflow-x:auto;gap:4px;padding:8px 12px;scrollbar-width:thin}
+  .toc li{flex:0 0 auto;margin:0}
+  .toc a{border-left:0;border-radius:999px;padding:6px 12px;white-space:nowrap;font-size:13.5px;background:var(--surface);border:1px solid var(--border)}
+  .toc a small{display:none}
+  .toc a.active{border-color:var(--primary)}
+  section,[id]{scroll-margin-top:64px}
+  .brief{padding:18px}
+  .okrs,.invs,.epics,.journeys{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:420px){
+  .ladder .val{font-size:13.5px}
+  .ladder li{padding:8px 7px}
+}
+@media print{
+  .toc,.filters,.skip{display:none}
+  .layout{display:block}
+  details.saved{display:block}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#contenu">Aller au contenu</a>
+<div class="layout">
+
+<nav class="toc" aria-label="Sommaire">
+  <p>Sommaire</p>
+  <ol>
+    <li><a href="#en-bref">En bref</a></li>
+    <li><a href="#problem-and-users">1. Problème et utilisateurs<small>la galère, qui l'a, les quatre acteurs</small></a></li>
+    <li><a href="#okrs">2. OKRs<small>trois paliers et la règle de succès</small></a></li>
+    <li><a href="#scope-and-non-goals">3. Périmètre<small>dedans, plus tard, jamais, minimum lançable</small></a></li>
+    <li><a href="#invariants">4. Invariants<small>les règles qu'aucun epic ne peut casser</small></a></li>
+    <li><a href="#shared-nouns-and-seams">5. Noms partagés et coutures<small>vocabulaire commun, systèmes externes</small></a></li>
+    <li><a href="#journeys">6. Parcours<small>de bout en bout</small></a></li>
+    <li><a href="#epic-map">7. Carte des epics<small>découpage, dépendances, ordre</small></a></li>
+    <li><a href="#deferred-decisions-and-risks">8. Questions et risques<small>décisions différées</small></a></li>
+    <li><a href="#assumptions">9. Hypothèses<small>à confirmer</small></a></li>
+  </ol>
+</nav>
+
+<main id="contenu">
+
+<header class="hero">
+  <span class="eyebrow" data-nolink><span class="dot" aria-hidden="true"></span>PRD d'initiative · GazExpress MVP</span>
+  <h1>PRD — GazExpress MVP : pilote de livraison de gaz domestique</h1>
+  <div class="meta-row" data-nolink>
+    <span class="chip final"><b>Statut :</b> final</span>
+    <span class="chip"><b>Version</b> 1.4.0</span>
+    <span class="chip"><b>Créé et mis à jour</b> le 2 décembre 2026</span>
+    <span class="chip"><b>Enjeu :</b> interne</span>
+  </div>
+  <details class="sources">
+    <summary>Sources du document</summary>
+    <ul>
+      <li><a href="../../../docs/prd-v1.0.md">docs/prd-v1.0.md</a></li>
+      <li><a href="../../../docs/architecture-technique-v1.1.md">docs/architecture-technique-v1.1.md</a></li>
+      <li><a href="../../../docs/machine-a-etats.md">docs/machine-a-etats.md</a></li>
+      <li><a href="../../../docs/diagramme-classes.md">docs/diagramme-classes.md</a></li>
+      <li><code>README.md</code></li>
+      <li><code>apps/api-backend/src/db/schema.ts</code></li>
+      <li><code>packages/business-rules/src/transitions.ts</code></li>
+      <li><code>packages/business-rules/src/argent.ts</code></li>
+      <li><code>packages/shared-types/src/index.ts</code></li>
+      <li><code>apps/api-backend/src/auth</code> (branche <code>feat/auth-otp</code>)</li>
+    </ul>
+  </details>
+</header>
+
+<div class="brief" id="en-bref">
+  <h2>En bref</h2>
+  <p class="thesis">Une marketplace de proximité qui relie clients, dépôts de gaz partenaires et livreurs indépendants, sans flotte ni stock propres. Le pilote doit prouver, sur un seul quartier, qu'on livre vite, sans perdre ni bouteille ni argent, que les clients reviennent et que chaque commande rapporte, avant d'ouvrir d'autres zones.</p>
+  <div class="kpis">
+    <a class="kpi" href="#okrs" style="text-decoration:none;color:inherit" data-nolink><div class="n">9</div><div class="l">OKRs, en trois paliers</div></a>
+    <a class="kpi" href="#invariants" style="text-decoration:none;color:inherit" data-nolink><div class="n">11</div><div class="l">invariants, sans palier</div></a>
+    <a class="kpi" href="#epic-map" style="text-decoration:none;color:inherit" data-nolink><div class="n">11</div><div class="l">epics, de E01 à E11</div></a>
+    <a class="kpi" href="#deferred-decisions-and-risks" style="text-decoration:none;color:inherit" data-nolink><div class="n">15</div><div class="l">questions ouvertes</div></a>
+    <a class="kpi accent" href="#e02" style="text-decoration:none;color:inherit" data-nolink><div class="n">E02</div><div class="l">premier epic : Réseau, stock et tarifs</div></a>
+    <a class="kpi accent" href="#minimum-lancable" style="text-decoration:none;color:inherit" data-nolink><div class="n">En espèces</div><div class="l">minimum lançable : E01–E07 + E09</div></a>
+  </div>
+  <div class="brief-notes">
+    <span><b>Chemin critique :</b> <a class="ref" href="#oq-2" data-tip="Agrégateur Mobile Money" aria-label="OQ-2 : Agrégateur Mobile Money">OQ-2</a>, <a class="ref" href="#oq-3" data-tip="Cadre réglementaire" aria-label="OQ-3 : Cadre réglementaire">OQ-3</a>, <a class="ref" href="#oq-5" data-tip="Économie de la commande" aria-label="OQ-5 : Économie de la commande">OQ-5</a>, <a class="ref" href="#oq-11" data-tip="Caution et plafond" aria-label="OQ-11 : Caution et plafond">OQ-11</a>, à lancer dès maintenant</span>
+    <span><b>Le plus incertain :</b> <a class="ref" href="#e08" data-tip="Paiement Mobile Money" aria-label="E08 : Paiement Mobile Money">E08</a> (agrégateur pas encore choisi)</span>
+    <span><b>Point de départ :</b> zéro utilisateur, mais du code existe</span>
+  </div>
+</div>
+
+<!-- ============ 1 ============ -->
+<section id="problem-and-users" aria-labelledby="h-problem">
+  <span class="sec-label">Problem and users</span>
+  <h2 id="h-problem">1. Problème et utilisateurs</h2>
+
+  <p><strong>Lecteurs et sources.</strong> Le porteur du projet et les agents de code qui construisent les epics. Ce PRD remplace le <a href="../../../docs/prd-v1.0.md">PRD v1.0</a> comme contrat de l'initiative. Il s'appuie sur l'<a href="../../../docs/architecture-technique-v1.1.md">architecture v1.1</a>, la <a href="../../../docs/machine-a-etats.md">machine à états</a>, le <a href="../../../docs/diagramme-classes.md">diagramme de classes</a> et le code déjà écrit : monorepo, schéma de base, table des 12 statuts, règles d'argent et authentification OTP.</p>
+
+  <div class="grid2">
+    <div class="card">
+      <h3 style="margin-top:0;font-size:17px">Le problème</h3>
+      <p>Au Cameroun, recharger une bouteille de gaz domestique est une galère, vécue par le porteur du projet. Il faut porter la bouteille vide jusqu'à un dépôt, tomber parfois sur une rupture de la marque ou du format, repartir ailleurs, puis rentrer avec la pleine sur l'épaule ou payer une moto au hasard, sans garantie <span class="hyp"><a class="ref" href="#a-1" data-tip="Hypothèse : détail de la galère" aria-label="A-1 : Hypothèse : détail de la galère">A-1</a></span>.</p>
+      <p style="margin:0">Ceux qui la subissent le plus : les ménages sans véhicule, les personnes âgées, les familles qui tombent en panne au moment de cuisiner <span class="hyp"><a class="ref" href="#a-1" data-tip="Hypothèse : détail de la galère" aria-label="A-1 : Hypothèse : détail de la galère">A-1</a></span>.</p>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0;font-size:17px">Ce que c'est</h3>
+      <p>Une marketplace de proximité qui relie des clients, des dépôts de gaz partenaires et des livreurs indépendants, zone par zone, sans flotte ni stock propres. La plateforme apporte l'acquisition locale des clients, la mise en relation en temps réel, la traçabilité de chaque bouteille et la sécurité de l'argent.</p>
+      <p style="margin:0"><strong>Pourquoi un pilote d'abord.</strong> Prouver sur un seul quartier qu'on livre vite, sans perdre ni bouteille ni argent, que les clients reviennent et que chaque commande rapporte, avant d'ouvrir d'autres zones.</p>
+    </div>
+  </div>
+
+  <h3>Les quatre acteurs et leur travail à accomplir</h3>
+  <div class="actors">
+    <div class="actor"><h4>Client (ménage)</h4><p>Recevoir une bouteille pleine et conforme, vite, à un prix connu d'avance, sans se déplacer.</p></div>
+    <div class="actor"><h4>Livreur indépendant</h4><p>Gagner de l'argent avec sa moto quand il le veut, être payé sans délai ni litige injuste.</p></div>
+    <div class="actor"><h4>Gérant de dépôt</h4><p>Vendre plus sans ralentir son comptoir, être payé à temps, ne jamais perdre une bouteille ni un franc.</p></div>
+    <div class="actor"><h4>Admin plateforme</h4><p>Ouvrir une zone, fixer les prix, valider les livreurs, arbitrer les litiges, voir que la caisse tombe juste.</p></div>
+  </div>
+  <p class="note"><strong>Hors cible du pilote.</strong> Les professionnels gros consommateurs (restaurants, 35 kg en volume), cités dans le PRD v1.0 <span class="hyp"><a class="ref" href="#a-2" data-tip="Hypothèse : professionnels hors cible" aria-label="A-2 : Hypothèse : professionnels hors cible">A-2</a></span>.</p>
+</section>
+
+<!-- ============ 2 ============ -->
+<section id="okrs" aria-labelledby="h-okrs">
+  <span class="sec-label">OKRs</span>
+  <h2 id="h-okrs">2. OKRs : ce que le pilote doit prouver</h2>
+  <p>Toutes les cibles sont des propositions <span class="hyp"><a class="ref" href="#a-3" data-tip="Hypothèse : toutes les cibles chiffrées" aria-label="A-3 : Hypothèse : toutes les cibles chiffrées">A-3</a></span>, calées sur les indicateurs du PRD v1.0 : acceptation en moins de 2 min, livraison en moins de 35 min, réconciliation à 100 %.</p>
+
+  <div class="defs">
+    <div class="card">
+      <h3>Définitions communes</h3>
+      <ul>
+        <li>Une commande est <strong>validée</strong> quand elle entre en <code>EN_ATTENTE_ATTRIBUTION</code> : paiement Mobile Money réussi, ou choix des espèces.</li>
+        <li>Elle est <strong>livrée</strong> quand elle passe en <code>LIVREE_EN_ATTENTE_RETOUR</code>.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Paliers</h3>
+      <ul>
+        <li><strong>Passable :</strong> seuil pour continuer.</li>
+        <li><strong>Bon :</strong> cible du pilote.</li>
+        <li><strong>Excellent :</strong> horizon qui oriente la conception.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Lecture</h3>
+      <p style="font-size:15px;margin:0">Les mesures se lisent sur les 4 dernières semaines d'un pilote d'au moins 13 semaines (<a class="ref" href="#oq-10" data-tip="Durée du pilote" aria-label="OQ-10 : Durée du pilote">OQ-10</a>), sauf <a class="ref" href="#okr-4" data-tip="Réachat" aria-label="OKR-4 : Réachat">OKR-4</a> qui se lit par cohorte.</p>
+    </div>
+  </div>
+
+  <div class="ladder-legend" aria-label="Légende des paliers">
+    <span><i class="sw t1" aria-hidden="true"></i>Passable</span>
+    <span><i class="sw t2" aria-hidden="true"></i>Bon</span>
+    <span><i class="sw t3" aria-hidden="true"></i>Excellent</span>
+    <span><i class="sw req" aria-hidden="true"></i>Palier minimal exigé par la règle de succès (<a class="ref" href="#a-4" data-tip="Hypothèse : règle de succès du pilote" aria-label="A-4 : Hypothèse : règle de succès du pilote">A-4</a>)</span>
+  </div>
+
+  <h3 class="obj"><span class="o">O1</span> Le client reçoit sa bouteille vite et sans mauvaise surprise.</h3>
+  <div class="okrs">
+    <article class="okr" id="okr-1">
+      <div class="okr-head"><span class="idbadge" data-nolink>OKR-1</span><h4>Délai de livraison</h4></div>
+      <p class="measure">Médiane de validée → livrée</p>
+      <ol class="ladder" aria-label="Paliers">
+        <li class="t1"><span class="tier">Passable</span><span class="val">≤ 45 min</span></li>
+        <li class="t2 req"><span class="tier">Bon</span><span class="val">≤ 35 min</span></li>
+        <li class="t3"><span class="tier">Excellent</span><span class="val">≤ 25 min</span></li>
+      </ol>
+      <dl><dt>Mesure en production</dt><dd><code>commande_transitions</code>, chaque semaine</dd><dt>Epics</dt><dd><a class="ref" href="#e05" data-tip="Attribution, course et sortie au dépôt" aria-label="E05 : Attribution, course et sortie au dépôt">E05</a></dd></dl>
+    </article>
+    <article class="okr" id="okr-2">
+      <div class="okr-head"><span class="idbadge" data-nolink>OKR-2</span><h4>Délai d'acceptation</h4></div>
+      <p class="measure">Médiane de validée → <code>ASSIGNEE_LIVREUR</code>, et 90e centile aux heures de pointe</p>
+      <ol class="ladder" aria-label="Paliers">
+        <li class="t1 req"><span class="tier">Passable</span><span class="val">≤ 3 min (p90 ≤ 10 min)</span></li>
+        <li class="t2"><span class="tier">Bon</span><span class="val">≤ 2 min (p90 ≤ 6 min)</span></li>
+        <li class="t3"><span class="tier">Excellent</span><span class="val">≤ 1 min (p90 ≤ 3 min)</span></li>
+      </ol>
+      <dl><dt>Mesure en production</dt><dd><code>commande_transitions</code>, chaque semaine</dd><dt>Epics</dt><dd><a class="ref" href="#e04" data-tip="Inscription des livreurs" aria-label="E04 : Inscription des livreurs">E04</a>, <a class="ref" href="#e05" data-tip="Attribution, course et sortie au dépôt" aria-label="E05 : Attribution, course et sortie au dépôt">E05</a></dd></dl>
+    </article>
+    <article class="okr" id="okr-3">
+      <div class="okr-head"><span class="idbadge" data-nolink>OKR-3</span><h4>Commandes livrées</h4></div>
+      <p class="measure">Commandes livrées ÷ commandes validées, annulations comprises</p>
+      <ol class="ladder" aria-label="Paliers">
+        <li class="t1"><span class="tier">Passable</span><span class="val">≥ 85 %</span></li>
+        <li class="t2 req"><span class="tier">Bon</span><span class="val">≥ 92 %</span></li>
+        <li class="t3"><span class="tier">Excellent</span><span class="val">≥ 97 %</span></li>
+      </ol>
+      <dl><dt>Mesure en production</dt><dd><code>commande_transitions</code>, chaque semaine</dd><dt>Epics</dt><dd><a class="ref" href="#e02" data-tip="Réseau, stock et tarifs" aria-label="E02 : Réseau, stock et tarifs">E02</a>, <a class="ref" href="#e03" data-tip="Commande client" aria-label="E03 : Commande client">E03</a>, <a class="ref" href="#e05" data-tip="Attribution, course et sortie au dépôt" aria-label="E05 : Attribution, course et sortie au dépôt">E05</a></dd></dl>
+    </article>
+  </div>
+
+  <h3 class="obj"><span class="o">O2</span> Les clients reviennent, et le modèle tient économiquement.</h3>
+  <div class="okrs">
+    <article class="okr" id="okr-4">
+      <div class="okr-head"><span class="idbadge" data-nolink>OKR-4</span><h4>Réachat</h4></div>
+      <p class="measure">Clients livrés une première fois dans les semaines 1 à 8, qui commandent de nouveau dans les 60 jours</p>
+      <ol class="ladder" aria-label="Paliers">
+        <li class="t1 req"><span class="tier">Passable</span><span class="val">≥ 30 %</span></li>
+        <li class="t2"><span class="tier">Bon</span><span class="val">≥ 50 %</span></li>
+        <li class="t3"><span class="tier">Excellent</span><span class="val">≥ 70 %</span></li>
+      </ol>
+      <dl><dt>Mesure en production</dt><dd>commandes par client, à la fin du pilote</dd><dt>Epics</dt><dd><a class="ref" href="#e03" data-tip="Commande client" aria-label="E03 : Commande client">E03</a>, <a class="ref" href="#e10" data-tip="Fidélité" aria-label="E10 : Fidélité">E10</a></dd></dl>
+    </article>
+    <article class="okr" id="okr-5">
+      <div class="okr-head"><span class="idbadge" data-nolink>OKR-5</span><h4>Livreur recommandé</h4></div>
+      <p class="measure">Réachats dont l'offre exclusive est allée au favori et qu'il a acceptée ÷ réachats d'une adresse ayant un favori</p>
+      <ol class="ladder" aria-label="Paliers">
+        <li class="t1 req"><span class="tier">Passable</span><span class="val">≥ 20 %</span></li>
+        <li class="t2"><span class="tier">Bon</span><span class="val">≥ 40 %</span></li>
+        <li class="t3"><span class="tier">Excellent</span><span class="val">≥ 60 %</span></li>
+      </ol>
+      <dl><dt>Mesure en production</dt><dd>journal des offres de course, chaque mois</dd><dt>Epics</dt><dd><a class="ref" href="#e05" data-tip="Attribution, course et sortie au dépôt" aria-label="E05 : Attribution, course et sortie au dépôt">E05</a>, <a class="ref" href="#e10" data-tip="Fidélité" aria-label="E10 : Fidélité">E10</a></dd></dl>
+    </article>
+    <article class="okr" id="okr-6">
+      <div class="okr-head"><span class="idbadge" data-nolink>OKR-6</span><h4>Marge par commande</h4></div>
+      <p class="measure">Commission plateforme − frais d'agrégateur − SMS, par commande livrée</p>
+      <ol class="ladder" aria-label="Paliers">
+        <li class="t1 req"><span class="tier">Passable</span><span class="val">≥ 0 FCFA</span></li>
+        <li class="t2"><span class="tier">Bon</span><span class="val">≥ 100 FCFA</span></li>
+        <li class="t3"><span class="tier">Excellent</span><span class="val">≥ 200 FCFA</span></li>
+      </ol>
+      <dl><dt>Mesure en production</dt><dd>journal + relevés de l'agrégateur + facture SMS, chaque mois</dd><dt>Epics</dt><dd><a class="ref" href="#e02" data-tip="Réseau, stock et tarifs" aria-label="E02 : Réseau, stock et tarifs">E02</a>, <a class="ref" href="#e07" data-tip="Journal, espèces et réconciliation" aria-label="E07 : Journal, espèces et réconciliation">E07</a>, <a class="ref" href="#e08" data-tip="Paiement Mobile Money" aria-label="E08 : Paiement Mobile Money">E08</a></dd></dl>
+    </article>
+    <article class="okr" id="okr-7">
+      <div class="okr-head"><span class="idbadge" data-nolink>OKR-7</span><h4>Volume</h4></div>
+      <p class="measure">Commandes livrées par semaine, fin de pilote</p>
+      <ol class="ladder" aria-label="Paliers">
+        <li class="t1 req"><span class="tier">Passable</span><span class="val">≥ 50</span></li>
+        <li class="t2"><span class="tier">Bon</span><span class="val">≥ 150</span></li>
+        <li class="t3"><span class="tier">Excellent</span><span class="val">≥ 400</span></li>
+      </ol>
+      <dl><dt>Mesure en production</dt><dd><code>commande_transitions</code>, chaque semaine</dd><dt>Epics</dt><dd>toutes</dd></dl>
+    </article>
+  </div>
+
+  <h3 class="obj"><span class="o">O3</span> Zéro perte : chaque bouteille et chaque franc sont tracés.</h3>
+  <div class="okrs">
+    <article class="okr" id="okr-8">
+      <div class="okr-head"><span class="idbadge" data-nolink>OKR-8</span><h4>Caisse juste</h4></div>
+      <p class="measure">Jours où le journal, les relevés de l'agrégateur et les clôtures des gérants concordent sans écart</p>
+      <ol class="ladder" aria-label="Paliers">
+        <li class="t1"><span class="tier">Passable</span><span class="val">≥ 95 %</span></li>
+        <li class="t2 req"><span class="tier">Bon</span><span class="val">100 %</span></li>
+        <li class="t3"><span class="tier">Excellent</span><span class="val">100 %, rapprochement sans action manuelle</span></li>
+      </ol>
+      <dl><dt>Mesure en production</dt><dd>réconciliation quotidienne</dd><dt>Epics</dt><dd><a class="ref" href="#e06" data-tip="Retour au dépôt et clôture" aria-label="E06 : Retour au dépôt et clôture">E06</a>, <a class="ref" href="#e07" data-tip="Journal, espèces et réconciliation" aria-label="E07 : Journal, espèces et réconciliation">E07</a>, <a class="ref" href="#e08" data-tip="Paiement Mobile Money" aria-label="E08 : Paiement Mobile Money">E08</a></dd></dl>
+    </article>
+    <article class="okr" id="okr-9">
+      <div class="okr-head"><span class="idbadge" data-nolink>OKR-9</span><h4>Pertes</h4></div>
+      <p class="measure">Commandes finies en <code>CLOTUREE_AVEC_SAISIE</code>, ou dont la perte dépasse la caution saisie</p>
+      <ol class="ladder" aria-label="Paliers">
+        <li class="t1"><span class="tier">Passable</span><span class="val">≤ 1 %</span></li>
+        <li class="t2 req"><span class="tier">Bon</span><span class="val">≤ 0,3 %</span></li>
+        <li class="t3"><span class="tier">Excellent</span><span class="val">0</span></li>
+      </ol>
+      <dl><dt>Mesure en production</dt><dd>statuts finaux et litiges, chaque mois</dd><dt>Epics</dt><dd><a class="ref" href="#e04" data-tip="Inscription des livreurs" aria-label="E04 : Inscription des livreurs">E04</a>, <a class="ref" href="#e05" data-tip="Attribution, course et sortie au dépôt" aria-label="E05 : Attribution, course et sortie au dépôt">E05</a>, <a class="ref" href="#e06" data-tip="Retour au dépôt et clôture" aria-label="E06 : Retour au dépôt et clôture">E06</a>, <a class="ref" href="#e09" data-tip="Supervision admin" aria-label="E09 : Supervision admin">E09</a></dd></dl>
+    </article>
+  </div>
+
+  <p class="today"><strong>Aujourd'hui :</strong> zéro commande ; avec les tarifs de départ, <a class="ref" href="#okr-6" data-tip="Marge par commande" aria-label="OKR-6 : Marge par commande">OKR-6</a> est probablement négatif en Mobile Money (voir <a class="ref" href="#oq-5" data-tip="Économie de la commande" aria-label="OQ-5 : Économie de la commande">OQ-5</a>).</p>
+
+  <div class="rule" id="regle-succes">
+    <h3>Règle de succès du pilote <span class="hyp"><a class="ref" href="#a-4" data-tip="Hypothèse : règle de succès du pilote" aria-label="A-4 : Hypothèse : règle de succès du pilote">A-4</a></span></h3>
+    <div class="verdicts">
+      <div class="v"><b class="ok">Réussi :</b> <a class="ref" href="#okr-1" data-tip="Délai de livraison" aria-label="OKR-1 : Délai de livraison">OKR-1</a>, <a class="ref" href="#okr-3" data-tip="Commandes livrées" aria-label="OKR-3 : Commandes livrées">OKR-3</a>, <a class="ref" href="#okr-8" data-tip="Caisse juste" aria-label="OKR-8 : Caisse juste">OKR-8</a> et <a class="ref" href="#okr-9" data-tip="Pertes" aria-label="OKR-9 : Pertes">OKR-9</a> au moins au niveau <strong>Bon</strong>, <a class="ref" href="#okr-6" data-tip="Marge par commande" aria-label="OKR-6 : Marge par commande">OKR-6</a> au moins <strong>Passable</strong>, et aucun autre OKR sous Passable.</div>
+      <div class="v"><b class="ko">À reprendre :</b> sinon, on corrige avant d'ouvrir une nouvelle zone.</div>
+    </div>
+  </div>
+
+  <h3>Contre-indicateurs</h3>
+  <ul class="counter">
+    <li><strong>Gain hebdomadaire par livreur actif</strong> et <strong>rétention des livreurs à 4 semaines</strong> : gardent <a class="ref" href="#okr-6" data-tip="Marge par commande" aria-label="OKR-6 : Marge par commande">OKR-6</a> et <a class="ref" href="#okr-7" data-tip="Volume" aria-label="OKR-7 : Volume">OKR-7</a> honnêtes (pas de marge ni de volume obtenus en épuisant des livreurs qui partent).</li>
+    <li><strong>Taux d'annulation par le client</strong> : garde <a class="ref" href="#okr-1" data-tip="Délai de livraison" aria-label="OKR-1 : Délai de livraison">OKR-1</a> et <a class="ref" href="#okr-2" data-tip="Délai d&#x27;acceptation" aria-label="OKR-2 : Délai d&#x27;acceptation">OKR-2</a> honnêtes.</li>
+    <li><strong>Note moyenne des livraisons</strong> : garde <a class="ref" href="#okr-7" data-tip="Volume" aria-label="OKR-7 : Volume">OKR-7</a> honnête.</li>
+    <li><strong>Annulations pour rupture au dépôt</strong> : gardent <a class="ref" href="#okr-3" data-tip="Commandes livrées" aria-label="OKR-3 : Commandes livrées">OKR-3</a> honnête (le stock affiché doit être vrai).</li>
+  </ul>
+</section>
+
+<!-- ============ 3 ============ -->
+<section id="scope-and-non-goals" aria-labelledby="h-scope">
+  <span class="sec-label">Scope and non-goals</span>
+  <h2 id="h-scope">3. Périmètre et non-objectifs</h2>
+
+  <h3>Dedans, pour le pilote</h3>
+  <div class="scope-cols">
+    <div class="card">
+      <h4>Terrain</h4>
+      <ul>
+        <li>Une zone pilote, 1 à 2 dépôts partenaires, 5 à 8 livreurs avec caution validée.</li>
+        <li>Formats 6 kg et 12,5 kg, en échange ou avec consigne <span class="hyp"><a class="ref" href="#a-5" data-tip="Hypothèse : formats 6 et 12,5 kg seulement" aria-label="A-5 : Hypothèse : formats 6 et 12,5 kg seulement">A-5</a></span>.</li>
+        <li><strong>Acquisition locale :</strong> flyers, QR de téléchargement, partenariats de quartier. Opération terrain menée par le porteur ; aucun epic de code.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>App client</h4>
+      <ul><li>Commande, adresse GPS avec repère obligatoire, paiement en espèces puis en Mobile Money, suivi, contrôle de la bouteille, validation par QR ou code de secours, notation et livreur recommandé.</li></ul>
+    </div>
+    <div class="card">
+      <h4>App partenaire</h4>
+      <ul>
+        <li><strong>Livreur :</strong> disponibilité, courses, QR, solde visible ;</li>
+        <li><strong>Gérant :</strong> stock, sorties, retours, encaissements.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>Admin web et socle</h4>
+      <ul>
+        <li><strong>Admin web :</strong> zones, dépôts, tarifs, KYC, cautions, litiges, réconciliation, indicateurs du pilote.</li>
+        <li><strong>Socle :</strong> les 12 statuts, les délais et escalades automatiques, le journal en partie double.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="mvp" id="minimum-lancable">
+    <h3>Minimum lançable <span class="hyp"><a class="ref" href="#a-6" data-tip="Hypothèse : minimum lançable en espèces" aria-label="A-6 : Hypothèse : minimum lançable en espèces">A-6</a></span></h3>
+    <p>Le pilote peut ouvrir <strong>en espèces seulement</strong> avec <a class="ref" href="#e01" data-tip="Comptes et accès" aria-label="E01 : Comptes et accès">E01</a> à <a class="ref" href="#e07" data-tip="Journal, espèces et réconciliation" aria-label="E07 : Journal, espèces et réconciliation">E07</a> et <a class="ref" href="#e09" data-tip="Supervision admin" aria-label="E09 : Supervision admin">E09</a>. <a class="ref" href="#e08" data-tip="Paiement Mobile Money" aria-label="E08 : Paiement Mobile Money">E08</a> (Mobile Money) s'ajoute dès que l'agrégateur est signé (<a class="ref" href="#oq-2" data-tip="Agrégateur Mobile Money" aria-label="OQ-2 : Agrégateur Mobile Money">OQ-2</a>).</p>
+    <div class="chain" data-nolink aria-label="Epics du minimum lançable">
+      <a class="e" href="#e01">E01</a><a class="e" href="#e02">E02</a><a class="e" href="#e03">E03</a><a class="e" href="#e04">E04</a><a class="e" href="#e05">E05</a><a class="e" href="#e06">E06</a><a class="e" href="#e07">E07</a><a class="e" href="#e09">E09</a>
+      <span class="arr">puis</span><a class="e out" href="#e08">E08</a><a class="e out" href="#e10">E10</a><a class="e out" href="#e11">E11 plus tard</a>
+    </div>
+  </div>
+
+  <h3>Plus tard <span class="hyp"><a class="ref" href="#a-7" data-tip="Hypothèse : liste du « plus tard »" aria-label="A-7 : Hypothèse : liste du « plus tard »">A-7</a></span></h3>
+  <div class="table-wrap">
+    <table class="wide">
+      <thead><tr><th scope="col">Élément</th><th scope="col">Pourquoi attendre</th><th scope="col">Ce qui le ferait entrer</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Retraits automatiques des livreurs (<a class="ref" href="#e11" data-tip="Retraits livreur (plus tard)" aria-label="E11 : Retraits livreur (plus tard)">E11</a>)</th><td>L'agrégateur doit d'abord prouver ses envois d'argent et sa vérification du titulaire ; pendant le pilote, l'admin paie à la main.</td><td>Agrégateur signé avec envois et vérification (<a class="ref" href="#oq-2" data-tip="Agrégateur Mobile Money" aria-label="OQ-2 : Agrégateur Mobile Money">OQ-2</a>, <a class="ref" href="#oq-8" data-tip="Gains des livreurs pendant le pilote" aria-label="OQ-8 : Gains des livreurs pendant le pilote">OQ-8</a>).</td></tr>
+        <tr><th scope="row">Format 35 kg</th><td>Dépasse le plafond de la caution standard.</td><td>Caution renforcée ou livreur dédié (<a class="ref" href="#oq-6" data-tip="Format 35 kg" aria-label="OQ-6 : Format 35 kg">OQ-6</a>).</td></tr>
+        <tr><th scope="row">Caution versée à 50 %</th><td>Complique le plafond et le journal.</td><td>Difficulté réelle à recruter des livreurs.</td></tr>
+        <tr><th scope="row">Carte du livreur en direct</th><td>Les statuts poussés suffisent au suivi.</td><td>Réclamations sur le manque de visibilité pendant le trajet.</td></tr>
+        <tr><th scope="row">Clients professionnels</th><td>Autres volumes, autres prix.</td><td>Demande observée pendant le pilote.</td></tr>
+        <tr><th scope="row">Plusieurs zones</th><td>Le pilote doit d'abord réussir.</td><td>Règle de succès atteinte.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="scope-cols">
+    <div class="card never">
+      <h4>Jamais</h4>
+      <ul>
+        <li>Posséder une flotte, un stock de bouteilles, ou vendre du gaz pour son propre compte.</li>
+        <li>Livrer autre chose que du gaz domestique en bouteille.</li>
+        <li>Vendre le gaz au-dessus du prix homologué.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>Point de départ</h4>
+      <p style="font-size:15px">Aucun utilisateur pour l'instant, mais du code existe. Le PRD v1.0 décrivait 7 statuts ; le contrat est désormais la table des 12 dans <code>packages/business-rules</code>.</p>
+      <h4>Ambition</h4>
+      <p style="font-size:15px;margin:0">Onze epics pour un pilote, c'est beaucoup si une personne construit seule (<a class="ref" href="#oq-1" data-tip="Pilote concret" aria-label="OQ-1 : Pilote concret">OQ-1</a>). Repousser <a class="ref" href="#e11" data-tip="Retraits livreur (plus tard)" aria-label="E11 : Retraits livreur (plus tard)">E11</a> et ouvrir en espèces d'abord réduit le chemin critique à <a class="ref" href="#e01" data-tip="Comptes et accès" aria-label="E01 : Comptes et accès">E01</a>–<a class="ref" href="#e07" data-tip="Journal, espèces et réconciliation" aria-label="E07 : Journal, espèces et réconciliation">E07</a> et <a class="ref" href="#e09" data-tip="Supervision admin" aria-label="E09 : Supervision admin">E09</a>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 4 ============ -->
+<section id="invariants" aria-labelledby="h-inv">
+  <span class="sec-label">Invariants</span>
+  <h2 id="h-inv">4. Invariants : les règles qu'aucun epic ne peut casser</h2>
+  <p>Chacun passe ou échoue, sans palier. <a class="ref" href="#inv-1" data-tip="Pas de sortie sans gérant" aria-label="INV-1 : Pas de sortie sans gérant">INV-1</a>, <a class="ref" href="#inv-3" data-tip="Transitions contrôlées" aria-label="INV-3 : Transitions contrôlées">INV-3</a>, <a class="ref" href="#inv-4" data-tip="Argent exact" aria-label="INV-4 : Argent exact">INV-4</a> et <a class="ref" href="#inv-6" data-tip="Un numéro, un rôle" aria-label="INV-6 : Un numéro, un rôle">INV-6</a> sont déjà appliqués dans le code ou l'architecture ; les autres sont proposés <span class="hyp"><a class="ref" href="#a-8" data-tip="Hypothèse : invariants proposés" aria-label="A-8 : Hypothèse : invariants proposés">A-8</a></span>.</p>
+  <div class="legend" aria-hidden="true">
+    <span><span class="tag ok">Appliqué</span> dans le code ou l'architecture</span>
+    <span><span class="tag prop">Proposé · <a class="ref" href="#a-8" data-tip="Hypothèse : invariants proposés" aria-label="A-8 : Hypothèse : invariants proposés">A-8</a></span> à confirmer</span>
+  </div>
+
+  <div class="invs">
+    <article class="inv applied" id="inv-1">
+      <div class="inv-head"><span class="idbadge" data-nolink>INV-1</span><h3>Pas de sortie sans gérant</h3><span class="tag ok">Appliqué</span></div>
+      <p>Aucune bouteille pleine ne quitte un dépôt sans la validation explicite du gérant dans son interface.</p>
+    </article>
+    <article class="inv" id="inv-2">
+      <div class="inv-head"><span class="idbadge" data-nolink>INV-2</span><h3>Plafond de caution</h3><span class="tag prop" data-nolink>Proposé · A-8</span></div>
+      <p>À l'acceptation d'une course, la valeur en jeu ne dépasse jamais le fonds de sécurité disponible du livreur. Cette valeur couvre la bouteille confiée et les espèces à reverser ; son mode de calcul est fixé par <a class="ref" href="#oq-11" data-tip="Caution et plafond" aria-label="OQ-11 : Caution et plafond">OQ-11</a>.</p>
+      <ul>
+        <li>Une seule commande active par livreur. Une commande reste active jusqu'à un statut final, <code>LITIGE</code> compris.</li>
+        <li>Seule une clôture par le gérant, une décision de l'admin ou l'annulation de la commande rend le livreur <code>LIBRE</code>.</li>
+      </ul>
+    </article>
+    <article class="inv applied" id="inv-3">
+      <div class="inv-head"><span class="idbadge" data-nolink>INV-3</span><h3>Transitions contrôlées</h3><span class="tag ok">Appliqué</span></div>
+      <p>Tout changement de statut d'une commande passe par la table partagée des transitions et laisse une trace (acteur, horodatage, position, motif).</p>
+    </article>
+    <article class="inv applied" id="inv-4">
+      <div class="inv-head"><span class="idbadge" data-nolink>INV-4</span><h3>Argent exact</h3><span class="tag ok">Appliqué</span></div>
+      <ul>
+        <li>Montants en entiers FCFA, chaque mouvement écrit en partie double.</li>
+        <li>Soldes, gains en attente, commissions dues et cautions toujours calculés depuis le journal, jamais modifiés à la main.</li>
+        <li>Aucune action ni notification de paiement comptée deux fois.</li>
+      </ul>
+    </article>
+    <article class="inv" id="inv-5">
+      <div class="inv-head"><span class="idbadge" data-nolink>INV-5</span><h3>Preuve de livraison</h3><span class="tag prop" data-nolink>Proposé · A-8</span></div>
+      <p>Une commande n'est livrée que sur l'une de ces deux preuves :</p>
+      <ul>
+        <li>le scan d'un QR signé, valable 30 s, à usage unique, à 50 m au plus entre client et livreur ;</li>
+        <li>le code de secours à 6 chiffres envoyé au client, avec un nombre d'essais limité, suivi d'un blocage et d'une alerte.</li>
+      </ul>
+    </article>
+    <article class="inv applied" id="inv-6">
+      <div class="inv-head"><span class="idbadge" data-nolink>INV-6</span><h3>Un numéro, un rôle</h3><span class="tag ok">Appliqué</span></div>
+      <p>Un numéro de téléphone correspond à un seul compte et un seul rôle, et chaque action est permise selon ce rôle.</p>
+    </article>
+    <article class="inv" id="inv-7">
+      <div class="inv-head"><span class="idbadge" data-nolink>INV-7</span><h3>Données personnelles protégées</h3><span class="tag prop" data-nolink>Proposé · A-8</span></div>
+      <ul>
+        <li>Pièces d'identité, numéros et positions sont chiffrés au repos (disques et sauvegardes), et chaque accès admin est journalisé.</li>
+        <li>La position d'un livreur n'est collectée que lorsqu'il est <code>LIBRE</code> ou en course, jamais <code>HORS_LIGNE</code>.</li>
+      </ul>
+    </article>
+    <article class="inv" id="inv-8">
+      <div class="inv-head"><span class="idbadge" data-nolink>INV-8</span><h3>Bouteille refusée non facturée</h3><span class="tag prop" data-nolink>Proposé · A-8</span></div>
+      <p>Le client ne paie jamais une bouteille qu'il refuse pour un défaut de sécurité (scellé, odeur, fuite) ; s'il a payé en Mobile Money, il est remboursé intégralement.</p>
+    </article>
+    <article class="inv" id="inv-9">
+      <div class="inv-head"><span class="idbadge" data-nolink>INV-9</span><h3>Décisions d'argent motivées</h3><span class="tag prop" data-nolink>Proposé · A-8</span></div>
+      <p>Toute saisie de caution, tout arbitrage de litige et tout blocage de compte porte un motif et un auteur, et reste consultable.</p>
+    </article>
+    <article class="inv" id="inv-10">
+      <div class="inv-head"><span class="idbadge" data-nolink>INV-10</span><h3>Tarifs paramétrés</h3><span class="tag prop" data-nolink>Proposé · A-8</span></div>
+      <p>Prix, consignes, frais et commissions se règlent par zone et par dépôt, jamais dans le code.</p>
+    </article>
+    <article class="inv" id="inv-11">
+      <div class="inv-head"><span class="idbadge" data-nolink>INV-11</span><h3>Prix figé et plafonné</h3><span class="tag prop" data-nolink>Proposé · A-8</span></div>
+      <p>Le prix affiché à la commande est celui payé, et le prix du gaz ne dépasse jamais le prix homologué du format.</p>
+    </article>
+  </div>
+</section>
+
+<!-- ============ 5 ============ -->
+<section id="shared-nouns-and-seams" aria-labelledby="h-nouns">
+  <span class="sec-label">Shared nouns and seams</span>
+  <h2 id="h-nouns">5. Noms partagés et coutures</h2>
+  <p>Toutes les fiches vivent dans la base PostgreSQL de l'API. Les états suivent <code>packages/shared-types</code>.</p>
+
+  <div class="table-wrap">
+    <table class="wide">
+      <thead><tr><th scope="col">Nom</th><th scope="col">Ce que c'est</th><th scope="col">États principaux</th><th scope="col">Epics</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Commande</th><td>Une bouteille d'une marque et d'un format, à livrer à une adresse</td><td>12 statuts, voir la <a href="../../../docs/machine-a-etats.md">machine à états</a> ; l'avant-paiement est à trancher (<a class="ref" href="#oq-12" data-tip="Commande avant paiement" aria-label="OQ-12 : Commande avant paiement">OQ-12</a>)</td><td><a class="ref" href="#e03" data-tip="Commande client" aria-label="E03 : Commande client">E03</a>, <a class="ref" href="#e05" data-tip="Attribution, course et sortie au dépôt" aria-label="E05 : Attribution, course et sortie au dépôt">E05</a>, <a class="ref" href="#e06" data-tip="Retour au dépôt et clôture" aria-label="E06 : Retour au dépôt et clôture">E06</a>, <a class="ref" href="#e07" data-tip="Journal, espèces et réconciliation" aria-label="E07 : Journal, espèces et réconciliation">E07</a>, <a class="ref" href="#e08" data-tip="Paiement Mobile Money" aria-label="E08 : Paiement Mobile Money">E08</a>, <a class="ref" href="#e09" data-tip="Supervision admin" aria-label="E09 : Supervision admin">E09</a>, <a class="ref" href="#e10" data-tip="Fidélité" aria-label="E10 : Fidélité">E10</a></td></tr>
+        <tr><th scope="row">Utilisateur</th><td>Un numéro de téléphone, un rôle</td><td>actif / désactivé</td><td>toutes</td></tr>
+        <tr><th scope="row">Livreur</th><td>Un utilisateur qui livre, rattaché à une zone</td><td><code>LIBRE</code>, <code>OCCUPE</code>, <code>HORS_LIGNE</code>, <code>BLOQUE</code> ; KYC <code>EN_ATTENTE</code>, <code>VALIDE</code>, <code>REJETE</code></td><td><a class="ref" href="#e04" data-tip="Inscription des livreurs" aria-label="E04 : Inscription des livreurs">E04</a>, <a class="ref" href="#e05" data-tip="Attribution, course et sortie au dépôt" aria-label="E05 : Attribution, course et sortie au dépôt">E05</a>, <a class="ref" href="#e09" data-tip="Supervision admin" aria-label="E09 : Supervision admin">E09</a>, <a class="ref" href="#e11" data-tip="Retraits livreur (plus tard)" aria-label="E11 : Retraits livreur (plus tard)">E11</a></td></tr>
+        <tr><th scope="row">Fonds de sécurité</th><td>La caution du livreur, qui plafonne ce qu'il détient ; versements, saisies et remboursements sont des écritures du journal</td><td>montant requis, solde calculé depuis le journal</td><td><a class="ref" href="#e04" data-tip="Inscription des livreurs" aria-label="E04 : Inscription des livreurs">E04</a>, <a class="ref" href="#e05" data-tip="Attribution, course et sortie au dépôt" aria-label="E05 : Attribution, course et sortie au dépôt">E05</a>, <a class="ref" href="#e07" data-tip="Journal, espèces et réconciliation" aria-label="E07 : Journal, espèces et réconciliation">E07</a>, <a class="ref" href="#e09" data-tip="Supervision admin" aria-label="E09 : Supervision admin">E09</a></td></tr>
+        <tr><th scope="row">Zone</th><td>Un polygone géographique avec ses dépôts et ses prix</td><td>active / inactive</td><td><a class="ref" href="#e02" data-tip="Réseau, stock et tarifs" aria-label="E02 : Réseau, stock et tarifs">E02</a>, <a class="ref" href="#e03" data-tip="Commande client" aria-label="E03 : Commande client">E03</a>, <a class="ref" href="#e05" data-tip="Attribution, course et sortie au dépôt" aria-label="E05 : Attribution, course et sortie au dépôt">E05</a></td></tr>
+        <tr><th scope="row">Dépôt</th><td>Un point de vente partenaire, tenu par un gérant</td><td>actif / inactif ; horaires (<a class="ref" href="#oq-15" data-tip="Horaires des dépôts" aria-label="OQ-15 : Horaires des dépôts">OQ-15</a>)</td><td><a class="ref" href="#e02" data-tip="Réseau, stock et tarifs" aria-label="E02 : Réseau, stock et tarifs">E02</a>, <a class="ref" href="#e05" data-tip="Attribution, course et sortie au dépôt" aria-label="E05 : Attribution, course et sortie au dépôt">E05</a>, <a class="ref" href="#e06" data-tip="Retour au dépôt et clôture" aria-label="E06 : Retour au dépôt et clôture">E06</a></td></tr>
+        <tr><th scope="row">Stock dépôt</th><td>Disponibilité d'une marque et d'un format dans un dépôt</td><td>disponible / épuisé</td><td><a class="ref" href="#e02" data-tip="Réseau, stock et tarifs" aria-label="E02 : Réseau, stock et tarifs">E02</a>, <a class="ref" href="#e03" data-tip="Commande client" aria-label="E03 : Commande client">E03</a>, <a class="ref" href="#e05" data-tip="Attribution, course et sortie au dépôt" aria-label="E05 : Attribution, course et sortie au dépôt">E05</a></td></tr>
+        <tr><th scope="row">Tarif</th><td>Prix du gaz, consigne, frais de livraison, commission sur les frais de livraison</td><td>par zone, surchargé par dépôt</td><td><a class="ref" href="#e02" data-tip="Réseau, stock et tarifs" aria-label="E02 : Réseau, stock et tarifs">E02</a>, <a class="ref" href="#e03" data-tip="Commande client" aria-label="E03 : Commande client">E03</a>, <a class="ref" href="#e07" data-tip="Journal, espèces et réconciliation" aria-label="E07 : Journal, espèces et réconciliation">E07</a></td></tr>
+        <tr><th scope="row">Adresse</th><td>Un point GPS et un repère visuel obligatoire</td><td>—</td><td><a class="ref" href="#e03" data-tip="Commande client" aria-label="E03 : Commande client">E03</a>, <a class="ref" href="#e05" data-tip="Attribution, course et sortie au dépôt" aria-label="E05 : Attribution, course et sortie au dépôt">E05</a>, <a class="ref" href="#e10" data-tip="Fidélité" aria-label="E10 : Fidélité">E10</a></td></tr>
+        <tr><th scope="row">Offre de course</th><td>La proposition d'une commande à un livreur (favori ou diffusion) et sa réponse</td><td>proposée, acceptée, refusée, expirée</td><td><a class="ref" href="#e05" data-tip="Attribution, course et sortie au dépôt" aria-label="E05 : Attribution, course et sortie au dépôt">E05</a>, <a class="ref" href="#e10" data-tip="Fidélité" aria-label="E10 : Fidélité">E10</a></td></tr>
+        <tr><th scope="row">Paiement</th><td>Un encaissement Mobile Money</td><td><code>DEMANDE</code>, <code>EN_ATTENTE_VALIDATION</code>, <code>REUSSI</code>, <code>ECHOUE</code>, <code>EXPIRE</code>, <code>REMBOURSE</code></td><td><a class="ref" href="#e03" data-tip="Commande client" aria-label="E03 : Commande client">E03</a>, <a class="ref" href="#e08" data-tip="Paiement Mobile Money" aria-label="E08 : Paiement Mobile Money">E08</a></td></tr>
+        <tr><th scope="row">Compte</th><td>Un compte du journal</td><td><code>CLIENT</code>, <code>LIVREUR</code>, <code>DEPOT</code>, <code>PLATEFORME</code>, <code>CAUTIONS</code>, <code>ATTENTE_PAIEMENTS</code>, <code>EXTERNE</code></td><td><a class="ref" href="#e07" data-tip="Journal, espèces et réconciliation" aria-label="E07 : Journal, espèces et réconciliation">E07</a>, <a class="ref" href="#e08" data-tip="Paiement Mobile Money" aria-label="E08 : Paiement Mobile Money">E08</a>, <a class="ref" href="#e11" data-tip="Retraits livreur (plus tard)" aria-label="E11 : Retraits livreur (plus tard)">E11</a></td></tr>
+        <tr><th scope="row">Écriture</th><td>Un mouvement d'argent d'un compte vers un autre</td><td>—</td><td><a class="ref" href="#e06" data-tip="Retour au dépôt et clôture" aria-label="E06 : Retour au dépôt et clôture">E06</a>, <a class="ref" href="#e07" data-tip="Journal, espèces et réconciliation" aria-label="E07 : Journal, espèces et réconciliation">E07</a>, <a class="ref" href="#e08" data-tip="Paiement Mobile Money" aria-label="E08 : Paiement Mobile Money">E08</a>, <a class="ref" href="#e09" data-tip="Supervision admin" aria-label="E09 : Supervision admin">E09</a>, <a class="ref" href="#e11" data-tip="Retraits livreur (plus tard)" aria-label="E11 : Retraits livreur (plus tard)">E11</a></td></tr>
+        <tr><th scope="row">Reversement</th><td>Le paiement au dépôt du gaz encaissé pour lui</td><td>modalités à trancher (<a class="ref" href="#oq-13" data-tip="Paiement des dépôts" aria-label="OQ-13 : Paiement des dépôts">OQ-13</a>)</td><td><a class="ref" href="#e07" data-tip="Journal, espèces et réconciliation" aria-label="E07 : Journal, espèces et réconciliation">E07</a>, <a class="ref" href="#e08" data-tip="Paiement Mobile Money" aria-label="E08 : Paiement Mobile Money">E08</a></td></tr>
+        <tr><th scope="row">Retrait</th><td>L'envoi des gains d'un livreur vers son Mobile Money</td><td><code>DEMANDE</code>, <code>VERIFICATION_TITULAIRE</code>, <code>EN_COURS</code>, <code>REUSSI</code>, <code>ECHOUE</code>, <code>REJETE</code></td><td><a class="ref" href="#e11" data-tip="Retraits livreur (plus tard)" aria-label="E11 : Retraits livreur (plus tard)">E11</a></td></tr>
+        <tr><th scope="row">Litige</th><td>Un désaccord sur une commande, tranché par l'admin</td><td>ouvert, tranché</td><td><a class="ref" href="#e06" data-tip="Retour au dépôt et clôture" aria-label="E06 : Retour au dépôt et clôture">E06</a>, <a class="ref" href="#e09" data-tip="Supervision admin" aria-label="E09 : Supervision admin">E09</a></td></tr>
+        <tr><th scope="row">Favori</th><td>Le livreur recommandé pour une adresse</td><td>actif / inactif</td><td><a class="ref" href="#e05" data-tip="Attribution, course et sortie au dépôt" aria-label="E05 : Attribution, course et sortie au dépôt">E05</a>, <a class="ref" href="#e10" data-tip="Fidélité" aria-label="E10 : Fidélité">E10</a></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <figure id="fig-er">
+    <div class="fig-scroll">
+    <svg viewBox="0 0 1000 440" role="img" aria-labelledby="er-title er-desc">
+      <title id="er-title">Modèle simplifié des noms partagés</title>
+      <desc id="er-desc">Zone contient des dépôts et fixe des tarifs ; un dépôt propose du stock ; un client possède des adresses et passe des commandes ; une adresse recommande au plus un favori qui désigne un livreur ; un livreur a un fonds de sécurité ; une commande est servie par un dépôt, propose des offres de course faites à des livreurs, est livrée par au plus un livreur, est réglée par des paiements et peut ouvrir un litige ; un paiement génère des écritures qui débitent ou créditent un compte.</desc>
+      <g stroke="#6B5F58" stroke-width="1.6" fill="none">
+        <line x1="235" y1="50" x2="165" y2="50"/>
+        <line x1="365" y1="50" x2="435" y2="50"/>
+        <line x1="565" y1="50" x2="635" y2="50"/>
+        <line x1="500" y1="148" x2="500" y2="72"/>
+        <line x1="165" y1="170" x2="435" y2="170"/>
+        <line x1="565" y1="170" x2="635" y2="170"/>
+        <line x1="765" y1="170" x2="835" y2="170"/>
+        <line x1="900" y1="192" x2="900" y2="268"/>
+        <line x1="100" y1="192" x2="100" y2="268"/>
+        <line x1="100" y1="312" x2="100" y2="388"/>
+        <line x1="165" y1="410" x2="235" y2="410"/>
+        <line x1="365" y1="410" x2="435" y2="410"/>
+        <line x1="500" y1="192" x2="500" y2="268"/>
+        <line x1="450" y1="312" x2="330" y2="388"/>
+        <line x1="440" y1="192" x2="300" y2="388" stroke-dasharray="5 4"/>
+        <line x1="565" y1="192" x2="660" y2="268"/>
+      </g>
+      <g font-size="11" fill="#6B5F58" stroke="#FFFFFF" stroke-width="4" paint-order="stroke" stroke-linejoin="round">
+        <text x="200" y="42" text-anchor="middle">fixe</text><text x="200" y="64" text-anchor="middle">1 : 0..n</text>
+        <text x="400" y="42" text-anchor="middle">contient</text><text x="400" y="64" text-anchor="middle">1 : 0..n</text>
+        <text x="600" y="42" text-anchor="middle">propose</text><text x="600" y="64" text-anchor="middle">1 : 0..n</text>
+        <text x="508" y="106">servie par</text><text x="508" y="120">n : 1</text>
+        <text x="300" y="162" text-anchor="middle">passe</text><text x="300" y="184" text-anchor="middle">1 : 0..n</text>
+        <text x="600" y="162" text-anchor="middle">réglée par</text><text x="600" y="184" text-anchor="middle">1 : 0..n</text>
+        <text x="800" y="162" text-anchor="middle">génère</text><text x="800" y="184" text-anchor="middle">1 : 0..n</text>
+        <text x="892" y="226" text-anchor="end">débite ou crédite</text><text x="892" y="240" text-anchor="end">n : 1</text>
+        <text x="108" y="226">possède</text><text x="108" y="240">1 : 0..n</text>
+        <text x="108" y="346">recommande</text><text x="108" y="360">1 : 0..1</text>
+        <text x="200" y="402" text-anchor="middle">désigne</text><text x="200" y="424" text-anchor="middle">n : 1</text>
+        <text x="400" y="402" text-anchor="middle">garantit</text><text x="400" y="424" text-anchor="middle">1 : 1</text>
+        <text x="508" y="226">propose</text><text x="508" y="240">1 : 0..n</text>
+        <text x="408" y="356">faite à</text><text x="408" y="370">n : 1</text>
+        <text x="392" y="236" text-anchor="end">livrée par</text><text x="392" y="250" text-anchor="end">n : 0..1</text>
+        <text x="626" y="214">peut ouvrir</text><text x="626" y="228">1 : 0..1</text>
+      </g>
+      <g font-size="13" text-anchor="middle">
+        <g><rect x="35" y="28" width="130" height="44" rx="12" fill="#FFFFFF" stroke="#C93A0E" stroke-width="1.6"/><text x="100" y="55" class="ttl" fill="#1C1512">Tarif</text></g>
+        <g><rect x="235" y="28" width="130" height="44" rx="12" fill="#FFFFFF" stroke="#C93A0E" stroke-width="1.6"/><text x="300" y="55" class="ttl" fill="#1C1512">Zone</text></g>
+        <g><rect x="435" y="28" width="130" height="44" rx="12" fill="#FFFFFF" stroke="#C93A0E" stroke-width="1.6"/><text x="500" y="55" class="ttl" fill="#1C1512">Dépôt</text></g>
+        <g><rect x="635" y="28" width="130" height="44" rx="12" fill="#FFFFFF" stroke="#C93A0E" stroke-width="1.6"/><text x="700" y="55" class="ttl" fill="#1C1512">Stock dépôt</text></g>
+        <g><rect x="35" y="148" width="130" height="44" rx="12" fill="#FFFFFF" stroke="#C93A0E" stroke-width="1.6"/><text x="100" y="175" class="ttl" fill="#1C1512">Client</text></g>
+        <g><rect x="435" y="148" width="130" height="44" rx="12" fill="#FFF0E6" stroke="#C93A0E" stroke-width="2.4"/><text x="500" y="175" class="ttl" fill="#9A2F0B">Commande</text></g>
+        <g><rect x="635" y="148" width="130" height="44" rx="12" fill="#FFFFFF" stroke="#C93A0E" stroke-width="1.6"/><text x="700" y="175" class="ttl" fill="#1C1512">Paiement</text></g>
+        <g><rect x="835" y="148" width="130" height="44" rx="12" fill="#FFFFFF" stroke="#C93A0E" stroke-width="1.6"/><text x="900" y="175" class="ttl" fill="#1C1512">Écriture</text></g>
+        <g><rect x="35" y="268" width="130" height="44" rx="12" fill="#FFFFFF" stroke="#C93A0E" stroke-width="1.6"/><text x="100" y="295" class="ttl" fill="#1C1512">Adresse</text></g>
+        <g><rect x="435" y="268" width="130" height="44" rx="12" fill="#FFFFFF" stroke="#C93A0E" stroke-width="1.6"/><text x="500" y="295" class="ttl" fill="#1C1512">Offre de course</text></g>
+        <g><rect x="635" y="268" width="130" height="44" rx="12" fill="#FFFFFF" stroke="#C93A0E" stroke-width="1.6"/><text x="700" y="295" class="ttl" fill="#1C1512">Litige</text></g>
+        <g><rect x="835" y="268" width="130" height="44" rx="12" fill="#FFFFFF" stroke="#C93A0E" stroke-width="1.6"/><text x="900" y="295" class="ttl" fill="#1C1512">Compte</text></g>
+        <g><rect x="35" y="388" width="130" height="44" rx="12" fill="#FFFFFF" stroke="#C93A0E" stroke-width="1.6"/><text x="100" y="415" class="ttl" fill="#1C1512">Favori</text></g>
+        <g><rect x="235" y="388" width="130" height="44" rx="12" fill="#FFFFFF" stroke="#C93A0E" stroke-width="1.6"/><text x="300" y="415" class="ttl" fill="#1C1512">Livreur</text></g>
+        <g><rect x="435" y="388" width="130" height="44" rx="12" fill="#FFFFFF" stroke="#C93A0E" stroke-width="1.6"/><text x="500" y="415" class="ttl" fill="#1C1512">Fonds de sécurité</text></g>
+      </g>
+    </svg>
+    </div>
+    <figcaption>Figure 1 — Modèle simplifié des noms partagés : chaque lien se lit de l'entité source vers la cible, avec sa cardinalité (pointillé : la commande est livrée par au plus un livreur).</figcaption>
+  </figure>
+
+  <h3>Coutures avec l'extérieur</h3>
+  <div class="table-wrap">
+    <table class="wide">
+      <thead><tr><th scope="col">Système</th><th scope="col">Ce qui passe</th><th scope="col">Qui tient l'autre côté</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Agrégateur Mobile Money (à choisir)</th><td>Encaissements, remboursements, notifications signées, reversements et envois</td><td>L'agrégateur (<a class="ref" href="#oq-2" data-tip="Agrégateur Mobile Money" aria-label="OQ-2 : Agrégateur Mobile Money">OQ-2</a>)</td></tr>
+        <tr><th scope="row">Fournisseur SMS (à choisir)</th><td>Codes de connexion, codes de secours, alertes de repli</td><td>Le fournisseur (<a class="ref" href="#oq-4" data-tip="Fournisseur SMS" aria-label="OQ-4 : Fournisseur SMS">OQ-4</a>)</td></tr>
+        <tr><th scope="row">Google Maps Platform</th><td>Cartes, itinéraires, temps de trajet estimés</td><td>Google</td></tr>
+        <tr><th scope="row">FCM / APNs</th><td>Notifications push des courses</td><td>Google, Apple</td></tr>
+        <tr><th scope="row">Stockage objet (R2 ou S3)</th><td>Pièces d'identité, photos</td><td>Cloudflare ou AWS</td></tr>
+        <tr><th scope="row">Play Store / App Store</th><td>Publication des deux apps, autorisations de localisation</td><td>Google, Apple</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <figure id="fig-seams">
+    <div class="fig-scroll">
+    <svg viewBox="0 0 1000 430" role="img" aria-labelledby="seams-title seams-desc">
+      <title id="seams-title">Coutures externes de l'API GazExpress</title>
+      <desc id="seams-desc">L'API envoie encaissements, reversements et envois à l'agrégateur Mobile Money, qui renvoie notifications signées et relevés ; l'API envoie codes et alertes au fournisseur SMS, demande itinéraires et ETA à Google Maps, envoie les alertes de course à FCM / APNs et dépose pièces KYC et photos dans le stockage objet.</desc>
+      <defs>
+        <marker id="arr-s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6B5F58"/></marker>
+      </defs>
+      <g stroke="#6B5F58" stroke-width="1.8" fill="none" marker-end="url(#arr-s)">
+        <line x1="410" y1="205" x2="224" y2="205"/>
+        <line x1="222" y1="236" x2="408" y2="236"/>
+        <line x1="440" y1="185" x2="302" y2="90"/>
+        <line x1="560" y1="185" x2="698" y2="90"/>
+        <line x1="590" y1="220" x2="776" y2="220"/>
+        <line x1="500" y1="255" x2="500" y2="356"/>
+      </g>
+      <g font-size="12" fill="#1C1512" stroke="#FFFFFF" stroke-width="4" paint-order="stroke" stroke-linejoin="round">
+        <text x="316" y="182" text-anchor="middle">encaissements, reversements,</text>
+        <text x="316" y="197" text-anchor="middle">envois</text>
+        <text x="316" y="254" text-anchor="middle">notifications signées,</text>
+        <text x="316" y="269" text-anchor="middle">relevés</text>
+        <text x="362" y="130" text-anchor="end">codes, alertes</text>
+        <text x="638" y="130">itinéraires, ETA</text>
+        <text x="683" y="210" text-anchor="middle">alertes de course</text>
+        <text x="510" y="312">pièces KYC, photos</text>
+      </g>
+      <g text-anchor="middle">
+        <rect x="410" y="185" width="180" height="70" rx="16" fill="#C93A0E"/>
+        <text x="500" y="217" class="ttl" font-size="15" fill="#FFFFFF">API GazExpress</text>
+        <text x="500" y="237" font-size="11.5" fill="#FFF0E6">PostgreSQL</text>
+        <rect x="20" y="186" width="200" height="70" rx="14" fill="#FFF0E6" stroke="#C93A0E" stroke-width="1.6"/>
+        <text x="120" y="214" class="ttl" font-size="13" fill="#9A2F0B">Agrégateur</text>
+        <text x="120" y="232" class="ttl" font-size="13" fill="#9A2F0B">Mobile Money</text>
+        <text x="120" y="248" font-size="11" fill="#6B5F58">à choisir (OQ-2)</text>
+        <rect x="150" y="30" width="200" height="58" rx="14" fill="#FFFFFF" stroke="#C93A0E" stroke-width="1.6"/>
+        <text x="250" y="56" class="ttl" font-size="13" fill="#1C1512">Fournisseur SMS</text>
+        <text x="250" y="74" font-size="11" fill="#6B5F58">à choisir (OQ-4)</text>
+        <rect x="650" y="30" width="200" height="58" rx="14" fill="#FFFFFF" stroke="#C93A0E" stroke-width="1.6"/>
+        <text x="750" y="56" class="ttl" font-size="13" fill="#1C1512">Google Maps</text>
+        <text x="750" y="74" font-size="11" fill="#6B5F58">Google</text>
+        <rect x="778" y="191" width="200" height="58" rx="14" fill="#FFFFFF" stroke="#C93A0E" stroke-width="1.6"/>
+        <text x="878" y="217" class="ttl" font-size="13" fill="#1C1512">FCM / APNs</text>
+        <text x="878" y="235" font-size="11" fill="#6B5F58">Google, Apple</text>
+        <rect x="400" y="358" width="200" height="58" rx="14" fill="#FFFFFF" stroke="#C93A0E" stroke-width="1.6"/>
+        <text x="500" y="384" class="ttl" font-size="13" fill="#1C1512">Stockage objet</text>
+        <text x="500" y="402" font-size="11" fill="#6B5F58">R2 ou S3</text>
+      </g>
+    </svg>
+    </div>
+    <figcaption>Figure 2 — Coutures externes : l'API au centre et ce qui passe vers chaque système (Play Store / App Store, sans flux de données avec l'API, figure seulement dans le tableau).</figcaption>
+  </figure>
+</section>
+
+<!-- ============ 6 ============ -->
+<section id="journeys" aria-labelledby="h-journeys">
+  <span class="sec-label">Journeys</span>
+  <h2 id="h-journeys">6. Parcours de bout en bout</h2>
+  <p>Personnes fictives <span class="hyp"><a class="ref" href="#a-9" data-tip="Hypothèse : personnes fictives" aria-label="A-9 : Hypothèse : personnes fictives">A-9</a></span>.</p>
+
+  <div class="journeys">
+    <article class="uj lead" id="uj-1">
+      <h3><span class="idbadge" data-nolink>UJ-1</span> Aïcha commande une recharge</h3>
+      <ol>
+        <li>Aïcha tombe en panne de gaz en fin de journée. Elle choisit Tradex 12,5 kg en échange, confirme son adresse et son repère, et paie en espèces (<a class="ref" href="#e03" data-tip="Commande client" aria-label="E03 : Commande client">E03</a>) ou par Orange Money (<a class="ref" href="#e08" data-tip="Paiement Mobile Money" aria-label="E08 : Paiement Mobile Money">E08</a>).</li>
+        <li>Un livreur accepte et passe au dépôt, où le gérant valide la sortie de la pleine (<a class="ref" href="#e05" data-tip="Attribution, course et sortie au dépôt" aria-label="E05 : Attribution, course et sortie au dépôt">E05</a>).</li>
+        <li>Le livreur arrive. Aïcha contrôle la bouteille, puis scanne le QR du livreur (<a class="ref" href="#e05" data-tip="Attribution, course et sortie au dépôt" aria-label="E05 : Attribution, course et sortie au dépôt">E05</a>).</li>
+        <li>Elle note la livraison et recommande le livreur (<a class="ref" href="#e10" data-tip="Fidélité" aria-label="E10 : Fidélité">E10</a>).</li>
+        <li>Le livreur rapporte le vide et les espèces au dépôt, et le gérant clôture (<a class="ref" href="#e06" data-tip="Retour au dépôt et clôture" aria-label="E06 : Retour au dépôt et clôture">E06</a>). Les gains et les commissions s'écrivent au journal (<a class="ref" href="#e07" data-tip="Journal, espèces et réconciliation" aria-label="E07 : Journal, espèces et réconciliation">E07</a>).</li>
+      </ol>
+      <figure id="fig-uj1" style="margin-bottom:0">
+        <div class="fig-scroll">
+        <svg viewBox="0 0 960 300" role="img" aria-labelledby="uj1-title uj1-desc">
+          <title id="uj1-title">Parcours UJ-1</title>
+          <desc id="uj1-desc">La cliente commande (E03), puis paie en espèces ou en Mobile Money (E08) ; l'offre va au favori puis aux plus proches (E05) ; sortie validée au dépôt (E05) ; contrôle et scan du QR (E05) ; ensuite note et recommandation (E10) et, en parallèle, vide et espèces rendus avec clôture (E06), puis gains et commissions au journal (E07).</desc>
+          <defs>
+            <marker id="arr-u" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6B5F58"/></marker>
+          </defs>
+          <g stroke="#6B5F58" stroke-width="1.8" fill="none" marker-end="url(#arr-u)">
+            <line x1="150" y1="80" x2="178" y2="80"/>
+            <path d="M230,40 C232,14 320,14 348,62"/>
+            <path d="M230,120 C232,150 320,148 348,98"/>
+            <line x1="530" y1="80" x2="568" y2="80"/>
+            <line x1="730" y1="80" x2="768" y2="80"/>
+            <line x1="880" y1="116" x2="880" y2="216"/>
+            <path d="M810,116 C810,165 640,160 640,212"/>
+            <line x1="500" y1="250" x2="462" y2="250"/>
+          </g>
+          <g font-size="12" stroke="#FFFFFF" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle">
+            <text x="292" y="22" fill="#1C1512">espèces</text>
+            <text x="292" y="160" fill="#1C1512">Mobile Money · <tspan font-weight="700" fill="#9A2F0B">E08</tspan></text>
+          </g>
+          <g text-anchor="middle" font-size="12.5">
+            <rect x="10" y="48" width="140" height="64" rx="14" fill="#FFF0E6" stroke="#C93A0E" stroke-width="1.6"/>
+            <text x="80" y="76" fill="#1C1512">Cliente commande</text>
+            <text x="80" y="96" class="ttl" font-size="12" fill="#9A2F0B">E03</text>
+            <polygon points="230,40 280,80 230,120 180,80" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1.6"/>
+            <text x="230" y="85" class="ttl" font-size="12" fill="#78350F">Paiement</text>
+            <rect x="350" y="44" width="180" height="72" rx="14" fill="#FFFFFF" stroke="#C93A0E" stroke-width="1.6"/>
+            <text x="440" y="68" fill="#1C1512">Offre au favori puis</text>
+            <text x="440" y="86" fill="#1C1512">aux plus proches</text>
+            <text x="440" y="105" class="ttl" font-size="12" fill="#9A2F0B">E05</text>
+            <rect x="570" y="44" width="160" height="72" rx="14" fill="#FFFFFF" stroke="#C93A0E" stroke-width="1.6"/>
+            <text x="650" y="68" fill="#1C1512">Sortie validée</text>
+            <text x="650" y="86" fill="#1C1512">au dépôt</text>
+            <text x="650" y="105" class="ttl" font-size="12" fill="#9A2F0B">E05</text>
+            <rect x="770" y="44" width="180" height="72" rx="14" fill="#FFFFFF" stroke="#C93A0E" stroke-width="1.6"/>
+            <text x="860" y="68" fill="#1C1512">Contrôle et</text>
+            <text x="860" y="86" fill="#1C1512">scan du QR</text>
+            <text x="860" y="105" class="ttl" font-size="12" fill="#9A2F0B">E05</text>
+            <rect x="770" y="218" width="180" height="64" rx="14" fill="#FFFFFF" stroke="#C93A0E" stroke-width="1.6"/>
+            <text x="860" y="246" fill="#1C1512">Note et recommande</text>
+            <text x="860" y="266" class="ttl" font-size="12" fill="#9A2F0B">E10</text>
+            <rect x="500" y="214" width="220" height="72" rx="14" fill="#FFFFFF" stroke="#C93A0E" stroke-width="1.6"/>
+            <text x="610" y="238" fill="#1C1512">Vide et espèces rendus,</text>
+            <text x="610" y="256" fill="#1C1512">clôture</text>
+            <text x="610" y="275" class="ttl" font-size="12" fill="#9A2F0B">E06</text>
+            <rect x="220" y="214" width="240" height="72" rx="14" fill="#DCFCE7" stroke="#15803D" stroke-width="1.6"/>
+            <text x="340" y="238" fill="#1C1512">Gains et commissions</text>
+            <text x="340" y="256" fill="#1C1512">au journal</text>
+            <text x="340" y="275" class="ttl" font-size="12" fill="#14532D">E07</text>
+          </g>
+        </svg>
+        </div>
+        <figcaption>Figure 3 — Parcours <a class="ref" href="#uj-1" data-tip="Aïcha commande une recharge" aria-label="UJ-1 : Aïcha commande une recharge">UJ-1</a> : les deux branches de paiement (espèces, ou Mobile Money via <a class="ref" href="#e08" data-tip="Paiement Mobile Money" aria-label="E08 : Paiement Mobile Money">E08</a>) rejoignent la même offre de course.</figcaption>
+      </figure>
+    </article>
+
+    <article class="uj" id="uj-2">
+      <h3><span class="idbadge" data-nolink>UJ-2</span> Paul devient livreur et fait sa journée</h3>
+      <ol>
+        <li>Paul s'inscrit dans l'app partenaire, envoie sa pièce d'identité et verse sa caution (<a class="ref" href="#e04" data-tip="Inscription des livreurs" aria-label="E04 : Inscription des livreurs">E04</a>).</li>
+        <li>Une fois validé, il passe disponible et accepte des courses dans la limite de sa caution (<a class="ref" href="#e05" data-tip="Attribution, course et sortie au dépôt" aria-label="E05 : Attribution, course et sortie au dépôt">E05</a>).</li>
+        <li>Il rapporte vides et espèces au dépôt (<a class="ref" href="#e06" data-tip="Retour au dépôt et clôture" aria-label="E06 : Retour au dépôt et clôture">E06</a>).</li>
+        <li>Il suit son solde ; pendant le pilote, l'admin lui verse ses gains (<a class="ref" href="#e07" data-tip="Journal, espèces et réconciliation" aria-label="E07 : Journal, espèces et réconciliation">E07</a>, <a class="ref" href="#oq-8" data-tip="Gains des livreurs pendant le pilote" aria-label="OQ-8 : Gains des livreurs pendant le pilote">OQ-8</a>).</li>
+      </ol>
+    </article>
+    <article class="uj" id="uj-3">
+      <h3><span class="idbadge" data-nolink>UJ-3</span> Mme Ngo tient son comptoir</h3>
+      <ol>
+        <li>La gérante marque les formats épuisés (<a class="ref" href="#e02" data-tip="Réseau, stock et tarifs" aria-label="E02 : Réseau, stock et tarifs">E02</a>).</li>
+        <li>Elle valide en un geste la sortie des pleines (<a class="ref" href="#e05" data-tip="Attribution, course et sortie au dépôt" aria-label="E05 : Attribution, course et sortie au dépôt">E05</a>).</li>
+        <li>Elle réceptionne vides et espèces, puis clôture (<a class="ref" href="#e06" data-tip="Retour au dépôt et clôture" aria-label="E06 : Retour au dépôt et clôture">E06</a>).</li>
+        <li>Le soir, elle voit le total vendu et encaissé. Elle est payée pour le gaz vendu en Mobile Money selon <a class="ref" href="#oq-13" data-tip="Paiement des dépôts" aria-label="OQ-13 : Paiement des dépôts">OQ-13</a>.</li>
+      </ol>
+    </article>
+    <article class="uj" id="uj-4">
+      <h3><span class="idbadge" data-nolink>UJ-4</span> Une livraison qui échoue</h3>
+      <ol>
+        <li>Le client est absent après 10 minutes et deux appels. Le livreur déclare l'échec (<a class="ref" href="#e05" data-tip="Attribution, course et sortie au dépôt" aria-label="E05 : Attribution, course et sortie au dépôt">E05</a>).</li>
+        <li>Il rapporte la pleine, et le gérant clôture sans vente (<a class="ref" href="#e06" data-tip="Retour au dépôt et clôture" aria-label="E06 : Retour au dépôt et clôture">E06</a>).</li>
+        <li>Si la pleine ne revient pas sous 3 heures, un litige s'ouvre. L'admin tranche, jusqu'à saisir la caution au profit du dépôt (<a class="ref" href="#e09" data-tip="Supervision admin" aria-label="E09 : Supervision admin">E09</a>).</li>
+      </ol>
+    </article>
+    <article class="uj" id="uj-5">
+      <h3><span class="idbadge" data-nolink>UJ-5</span> L'admin ouvre la zone pilote</h3>
+      <ol>
+        <li>Il trace la zone, enregistre les dépôts et leurs gérants, et fixe les tarifs (<a class="ref" href="#e02" data-tip="Réseau, stock et tarifs" aria-label="E02 : Réseau, stock et tarifs">E02</a>).</li>
+        <li>Il valide les dossiers des livreurs (<a class="ref" href="#e04" data-tip="Inscription des livreurs" aria-label="E04 : Inscription des livreurs">E04</a>).</li>
+        <li>Chaque jour, il suit la réconciliation, les alertes et les indicateurs du pilote (<a class="ref" href="#e07" data-tip="Journal, espèces et réconciliation" aria-label="E07 : Journal, espèces et réconciliation">E07</a>, <a class="ref" href="#e09" data-tip="Supervision admin" aria-label="E09 : Supervision admin">E09</a>).</li>
+      </ol>
+    </article>
+  </div>
+</section>
+
+<!-- ============ 7 ============ -->
+<section id="epic-map" aria-labelledby="h-epics">
+  <span class="sec-label">Epic map</span>
+  <h2 id="h-epics">7. Carte des epics</h2>
+  <p>Proposition <span class="hyp"><a class="ref" href="#a-10" data-tip="Hypothèse : découpage en 11 epics" aria-label="A-10 : Hypothèse : découpage en 11 epics">A-10</a></span>. Les dépendances ci-dessous sont <strong>bloquantes</strong> : un epic n'utilise que ce qui existe déjà.</p>
+  <p><strong>Ordre :</strong></p>
+  <div class="chain" data-nolink aria-label="Ordre de construction des epics">
+    <a class="e" href="#e01">E01</a><span class="arr" aria-hidden="true">→</span><a class="e" href="#e02">E02</a><span class="arr" aria-hidden="true">→</span><a class="e" href="#e03">E03</a><span class="arr" aria-hidden="true">→</span><a class="e" href="#e04">E04</a><span class="arr" aria-hidden="true">→</span><a class="e" href="#e05">E05</a><span class="arr" aria-hidden="true">→</span><a class="e" href="#e06">E06</a><span class="arr" aria-hidden="true">→</span><a class="e" href="#e07">E07</a><span class="arr" aria-hidden="true">→</span><a class="e" href="#e09">E09</a><span class="arr" aria-hidden="true">→</span><a class="e out" href="#e08">E08</a><span class="arr" aria-hidden="true">→</span><a class="e out" href="#e10">E10</a><span class="arr">, puis</span><a class="e out" href="#e11">E11 plus tard</a>
+  </div>
+
+  <figure id="fig-epics">
+    <div class="fig-scroll">
+    <svg viewBox="0 0 1140 340" role="img" aria-labelledby="ep-title ep-desc">
+      <title id="ep-title">Dépendances bloquantes entre epics</title>
+      <desc id="ep-desc">E01 mène à E02 et E04 ; E02 à E03 ; E03 et E04 à E05 ; E05 à E06 et E10 ; E06 à E07 ; E07 à E09 et E08 ; E08 à E11. Le minimum lançable en espèces regroupe E01 à E07 et E09. E01 : code écrit, à fusionner. E02 : premier epic. E11 : plus tard.</desc>
+      <defs>
+        <marker id="arr-e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6B5F58"/></marker>
+      </defs>
+      <g stroke="#6B5F58" stroke-width="1.8" fill="none" marker-end="url(#arr-e)">
+        <path d="M124,175 C142,175 142,95 158,95"/>
+        <path d="M124,175 C142,175 142,255 158,255"/>
+        <path d="M264,95 L298,95"/>
+        <path d="M404,95 C422,95 422,175 438,175"/>
+        <path d="M264,255 C380,255 400,175 438,175"/>
+        <path d="M544,175 L578,175"/>
+        <path d="M684,175 L718,175"/>
+        <path d="M824,175 C842,175 842,95 858,95"/>
+        <path d="M824,175 C842,175 842,255 858,255"/>
+        <path d="M544,175 C562,175 562,285 578,285" stroke-dasharray="5 4"/>
+        <path d="M964,255 L998,255" stroke-dasharray="5 4"/>
+      </g>
+      <g text-anchor="middle">
+        <!-- MVP boxes -->
+        <rect x="20" y="143" width="104" height="64" rx="14" fill="#FFF0E6" stroke="#C93A0E" stroke-width="2.2"/>
+        <text x="72" y="167" class="ttl" font-size="14" fill="#9A2F0B">E01</text>
+        <text x="72" y="187" font-size="11.5" fill="#1C1512">Comptes</text>
+
+        <rect x="160" y="63" width="104" height="64" rx="14" fill="#C93A0E" stroke="#A62E0A" stroke-width="2.2"/>
+        <text x="212" y="85" class="ttl" font-size="14" fill="#FFFFFF">E02</text>
+        <text x="212" y="103" font-size="11.5" fill="#FFFFFF">Réseau et</text>
+        <text x="212" y="117" font-size="11.5" fill="#FFFFFF">tarifs</text>
+
+        <rect x="160" y="223" width="104" height="64" rx="14" fill="#FFF0E6" stroke="#C93A0E" stroke-width="2.2"/>
+        <text x="212" y="247" class="ttl" font-size="14" fill="#9A2F0B">E04</text>
+        <text x="212" y="267" font-size="11.5" fill="#1C1512">Livreurs</text>
+
+        <rect x="300" y="63" width="104" height="64" rx="14" fill="#FFF0E6" stroke="#C93A0E" stroke-width="2.2"/>
+        <text x="352" y="87" class="ttl" font-size="14" fill="#9A2F0B">E03</text>
+        <text x="352" y="107" font-size="11.5" fill="#1C1512">Commande</text>
+
+        <rect x="440" y="143" width="104" height="64" rx="14" fill="#FFF0E6" stroke="#C93A0E" stroke-width="2.2"/>
+        <text x="492" y="167" class="ttl" font-size="14" fill="#9A2F0B">E05</text>
+        <text x="492" y="187" font-size="11.5" fill="#1C1512">Course</text>
+
+        <rect x="580" y="143" width="104" height="64" rx="14" fill="#FFF0E6" stroke="#C93A0E" stroke-width="2.2"/>
+        <text x="632" y="165" class="ttl" font-size="14" fill="#9A2F0B">E06</text>
+        <text x="632" y="183" font-size="11.5" fill="#1C1512">Retour et</text>
+        <text x="632" y="197" font-size="11.5" fill="#1C1512">clôture</text>
+
+        <rect x="720" y="143" width="104" height="64" rx="14" fill="#FFF0E6" stroke="#C93A0E" stroke-width="2.2"/>
+        <text x="772" y="165" class="ttl" font-size="14" fill="#9A2F0B">E07</text>
+        <text x="772" y="183" font-size="11.5" fill="#1C1512">Journal et</text>
+        <text x="772" y="197" font-size="11.5" fill="#1C1512">espèces</text>
+
+        <rect x="860" y="63" width="104" height="64" rx="14" fill="#FFF0E6" stroke="#C93A0E" stroke-width="2.2"/>
+        <text x="912" y="87" class="ttl" font-size="14" fill="#9A2F0B">E09</text>
+        <text x="912" y="107" font-size="11.5" fill="#1C1512">Supervision</text>
+
+        <!-- Out of MVP -->
+        <rect x="860" y="223" width="104" height="64" rx="14" fill="#FFFFFF" stroke="#6B5F58" stroke-width="1.8" stroke-dasharray="6 4"/>
+        <text x="912" y="245" class="ttl" font-size="14" fill="#1C1512">E08</text>
+        <text x="912" y="263" font-size="11.5" fill="#1C1512">Mobile</text>
+        <text x="912" y="277" font-size="11.5" fill="#1C1512">Money</text>
+
+        <rect x="580" y="253" width="104" height="64" rx="14" fill="#FFFFFF" stroke="#6B5F58" stroke-width="1.8" stroke-dasharray="6 4"/>
+        <text x="632" y="277" class="ttl" font-size="14" fill="#1C1512">E10</text>
+        <text x="632" y="297" font-size="11.5" fill="#1C1512">Fidélité</text>
+
+        <rect x="1000" y="223" width="104" height="64" rx="14" fill="#F3EDE8" stroke="#6B5F58" stroke-width="1.8" stroke-dasharray="3 4"/>
+        <text x="1052" y="247" class="ttl" font-size="14" fill="#6B5F58">E11</text>
+        <text x="1052" y="267" font-size="11.5" fill="#6B5F58">Retraits</text>
+
+        <!-- Annotations -->
+        <rect x="167" y="30" width="90" height="22" rx="11" fill="#1C1512"/>
+        <text x="212" y="45" font-size="11" font-weight="700" fill="#FFFFFF">premier epic</text>
+
+        <rect x="12" y="215" width="120" height="38" rx="10" fill="#DCFCE7" stroke="#15803D"/>
+        <text x="72" y="231" font-size="11" font-weight="700" fill="#14532D">code écrit,</text>
+        <text x="72" y="245" font-size="11" font-weight="700" fill="#14532D">à fusionner</text>
+
+        <rect x="1012" y="296" width="80" height="22" rx="11" fill="#F3EDE8" stroke="#6B5F58"/>
+        <text x="1052" y="311" font-size="11" font-weight="700" fill="#6B5F58">plus tard</text>
+
+        <rect x="852" y="296" width="120" height="22" rx="11" fill="#FEF3C7" stroke="#F59E0B"/>
+        <text x="912" y="311" font-size="11" font-weight="700" fill="#78350F">le plus incertain</text>
+      </g>
+    </svg>
+    </div>
+    <figcaption>Figure 4 — Dépendances bloquantes entre epics : en orangé plein, le minimum lançable en espèces (<a class="ref" href="#e01" data-tip="Comptes et accès" aria-label="E01 : Comptes et accès">E01</a>–<a class="ref" href="#e07" data-tip="Journal, espèces et réconciliation" aria-label="E07 : Journal, espèces et réconciliation">E07</a> + <a class="ref" href="#e09" data-tip="Supervision admin" aria-label="E09 : Supervision admin">E09</a>) ; en pointillés, ce qui s'ajoute ensuite.</figcaption>
+    <div class="legend">
+      <span><i class="lg mvp" aria-hidden="true"></i>Minimum lançable en espèces <span class="hyp"><a class="ref" href="#a-6" data-tip="Hypothèse : minimum lançable en espèces" aria-label="A-6 : Hypothèse : minimum lançable en espèces">A-6</a></span></span>
+      <span><i class="lg out" aria-hidden="true"></i>Hors minimum lançable</span>
+      <span>Flèche = dépendance bloquante</span>
+    </div>
+  </figure>
+
+  <div class="firstcall">
+    <div class="card" style="border:2px solid var(--primary);background:var(--primarySoft)"><h3>Premier epic</h3><p><strong><a class="ref" href="#e02" data-tip="Réseau, stock et tarifs" aria-label="E02 : Réseau, stock et tarifs">E02</a>.</strong> Commande, course et comptoir ont tous besoin d'une zone, de dépôts et de prix, et il est petit.</p></div>
+    <div class="card crit"><h3>Chemin critique</h3><p><strong>Le chemin critique n'est pas <a class="ref" href="#e02" data-tip="Réseau, stock et tarifs" aria-label="E02 : Réseau, stock et tarifs">E02</a> mais <a class="ref" href="#oq-2" data-tip="Agrégateur Mobile Money" aria-label="OQ-2 : Agrégateur Mobile Money">OQ-2</a>, <a class="ref" href="#oq-3" data-tip="Cadre réglementaire" aria-label="OQ-3 : Cadre réglementaire">OQ-3</a>, <a class="ref" href="#oq-5" data-tip="Économie de la commande" aria-label="OQ-5 : Économie de la commande">OQ-5</a> et <a class="ref" href="#oq-11" data-tip="Caution et plafond" aria-label="OQ-11 : Caution et plafond">OQ-11</a></strong>, à lancer dès maintenant.</p></div>
+    <div class="card" style="background:var(--warningSoft);border-color:#E9B949"><h3>Le plus incertain</h3><p><strong><a class="ref" href="#e08" data-tip="Paiement Mobile Money" aria-label="E08 : Paiement Mobile Money">E08</a></strong>, qui dépend d'un agrégateur pas encore choisi.</p></div>
+  </div>
+
+  <div class="epics">
+
+    <article class="epic" id="e01">
+      <div class="epic-head"><span class="idbadge" data-nolink>E01</span><h3>Comptes et accès</h3></div>
+      <div class="epic-badges"><span class="tag ok">Code écrit, à fusionner</span><span class="tag soft">Minimum lançable</span></div>
+      <p>Connexion par code SMS, sessions, rôles, et protection de toutes les routes, pour les quatre acteurs.</p>
+      <div class="done"><b>Fait quand</b> un utilisateur de chaque rôle se connecte et ne peut faire que ce que son rôle permet.</div>
+      <dl><dt>OKRs</dt><dd>Soutient tous les OKRs.</dd><dt>Dépend de</dt><dd>Rien.</dd></dl>
+      <p class="note" style="margin:0;font-size:14px">Code écrit et testé sur <code>feat/auth-otp</code>, à fusionner ; l'envoi réel des SMS attend <a class="ref" href="#oq-4" data-tip="Fournisseur SMS" aria-label="OQ-4 : Fournisseur SMS">OQ-4</a>.</p>
+    </article>
+
+    <article class="epic" id="e02">
+      <div class="epic-head"><span class="idbadge" data-nolink>E02</span><h3>Réseau, stock et tarifs</h3></div>
+      <div class="epic-badges"><span class="tag prim">Premier epic</span><span class="tag soft">Minimum lançable</span></div>
+      <p>L'admin crée la zone, les dépôts, les comptes gérants et la grille tarifaire ; le gérant tient son stock dans l'app partenaire.</p>
+      <div class="done"><b>Fait quand</b> une zone pilote complète est configurée sans toucher au code.</div>
+      <dl><dt>OKRs</dt><dd><a class="ref" href="#okr-3" data-tip="Commandes livrées" aria-label="OKR-3 : Commandes livrées">OKR-3</a>, <a class="ref" href="#okr-6" data-tip="Marge par commande" aria-label="OKR-6 : Marge par commande">OKR-6</a></dd><dt>Dépend de</dt><dd><a class="ref" href="#e01" data-tip="Comptes et accès" aria-label="E01 : Comptes et accès">E01</a></dd></dl>
+      <details class="saved"><summary>Saved for this epic</summary>
+        <ul>
+          <li>Gaz 12,5 kg = 6 500 FCFA, 6 kg = 3 500 FCFA (prix homologués) ; consigne 12,5 kg = 17 660 FCFA.</li>
+          <li>Livraison 1 000 FCFA, 75 % livreur / 25 % plateforme, à confirmer (<a class="ref" href="#oq-5" data-tip="Économie de la commande" aria-label="OQ-5 : Économie de la commande">OQ-5</a>).</li>
+          <li>Activation et désactivation rapide des marques et formats en stock.</li>
+        </ul>
+      </details>
+    </article>
+
+    <article class="epic" id="e03">
+      <div class="epic-head"><span class="idbadge" data-nolink>E03</span><h3>Commande client</h3></div>
+      <div class="epic-badges"><span class="tag soft">Minimum lançable</span></div>
+      <p>Le client choisit marque, format, échange ou consigne, adresse et repère. Il voit le prix total figé, commande en espèces, suit les statuts et peut annuler. Le paiement Mobile Money s'ajoute avec <a class="ref" href="#e08" data-tip="Paiement Mobile Money" aria-label="E08 : Paiement Mobile Money">E08</a>.</p>
+      <div class="done"><b>Fait quand</b> une commande en espèces est créée au bon prix, entre en <code>EN_ATTENTE_ATTRIBUTION</code> et reste visible jusqu'à son statut final.</div>
+      <dl><dt>OKRs</dt><dd><a class="ref" href="#okr-3" data-tip="Commandes livrées" aria-label="OKR-3 : Commandes livrées">OKR-3</a>, <a class="ref" href="#okr-4" data-tip="Réachat" aria-label="OKR-4 : Réachat">OKR-4</a></dd><dt>Dépend de</dt><dd><a class="ref" href="#e02" data-tip="Réseau, stock et tarifs" aria-label="E02 : Réseau, stock et tarifs">E02</a></dd></dl>
+      <details class="saved"><summary>Saved for this epic</summary>
+        <ul>
+          <li>Prix total = gaz + livraison + consigne si première bouteille.</li>
+          <li>Repère visuel textuel obligatoire (« Portail noir après la pharmacie »).</li>
+          <li>Indicateur de disponibilité du livreur favori.</li>
+          <li>Bouton d'appel direct au livreur, notamment s'il tarde.</li>
+          <li>Frais d'annulation après acceptation : le code retient 30 % des frais de livraison, à confirmer (<a class="ref" href="#oq-14" data-tip="Frais d&#x27;annulation" aria-label="OQ-14 : Frais d&#x27;annulation">OQ-14</a>).</li>
+        </ul>
+      </details>
+    </article>
+
+    <article class="epic" id="e04">
+      <div class="epic-head"><span class="idbadge" data-nolink>E04</span><h3>Inscription des livreurs</h3></div>
+      <div class="epic-badges"><span class="tag soft">Minimum lançable</span></div>
+      <p>Le livreur s'inscrit, envoie son KYC et verse son fonds de sécurité ; l'admin valide ou refuse ; le livreur pilote sa disponibilité.</p>
+      <div class="done"><b>Fait quand</b> un livreur validé et cautionné peut passer disponible, et pas avant.</div>
+      <dl><dt>OKRs</dt><dd><a class="ref" href="#okr-2" data-tip="Délai d&#x27;acceptation" aria-label="OKR-2 : Délai d&#x27;acceptation">OKR-2</a>, <a class="ref" href="#okr-9" data-tip="Pertes" aria-label="OKR-9 : Pertes">OKR-9</a></dd><dt>Dépend de</dt><dd><a class="ref" href="#e01" data-tip="Comptes et accès" aria-label="E01 : Comptes et accès">E01</a></dd></dl>
+      <details class="saved"><summary>Saved for this epic</summary>
+        <ul>
+          <li>Caution de 25 000 à 30 000 FCFA (montant fixé par <a class="ref" href="#oq-11" data-tip="Caution et plafond" aria-label="OQ-11 : Caution et plafond">OQ-11</a>) ; option 50 % à l'inscription, plus tard.</li>
+          <li>Mode de versement de la caution pendant le pilote : espèces à l'admin ou Mobile Money <span class="hyp"><a class="ref" href="#a-11" data-tip="Hypothèse : versement de la caution" aria-label="A-11 : Hypothèse : versement de la caution">A-11</a></span>.</li>
+          <li>Caution remboursable au départ du livreur, s'il n'a aucune dette en bouteille ni en argent.</li>
+          <li>Jauge du fonds de sécurité et des gains cumulés.</li>
+        </ul>
+      </details>
+    </article>
+
+    <article class="epic" id="e05">
+      <div class="epic-head"><span class="idbadge" data-nolink>E05</span><h3>Attribution, course et sortie au dépôt</h3></div>
+      <div class="epic-badges"><span class="tag soft">Minimum lançable</span></div>
+      <p>De la commande validée à la livraison prouvée :</p>
+      <ul>
+        <li>l'offre au livreur favori pendant 40 s, s'il existe, puis la diffusion aux livreurs libres les plus proches ;</li>
+        <li>l'acceptation sous plafond de caution ;</li>
+        <li>la sortie de la pleine validée par le gérant ;</li>
+        <li>le GPS pendant la course et la preuve par QR ou code de secours ;</li>
+        <li>les délais, escalades et alertes push.</li>
+      </ul>
+      <div class="done"><b>Fait quand</b> une commande va de l'attente à la livraison sans intervention manuelle.</div>
+      <dl><dt>OKRs</dt><dd><a class="ref" href="#okr-1" data-tip="Délai de livraison" aria-label="OKR-1 : Délai de livraison">OKR-1</a>, <a class="ref" href="#okr-2" data-tip="Délai d&#x27;acceptation" aria-label="OKR-2 : Délai d&#x27;acceptation">OKR-2</a>, <a class="ref" href="#okr-3" data-tip="Commandes livrées" aria-label="OKR-3 : Commandes livrées">OKR-3</a>, <a class="ref" href="#okr-5" data-tip="Livreur recommandé" aria-label="OKR-5 : Livreur recommandé">OKR-5</a>, <a class="ref" href="#okr-9" data-tip="Pertes" aria-label="OKR-9 : Pertes">OKR-9</a></dd><dt>Dépend de</dt><dd><a class="ref" href="#e03" data-tip="Commande client" aria-label="E03 : Commande client">E03</a> et <a class="ref" href="#e04" data-tip="Inscription des livreurs" aria-label="E04 : Inscription des livreurs">E04</a>. Fonctionne sans <a class="ref" href="#e10" data-tip="Fidélité" aria-label="E10 : Fidélité">E10</a> : sans favori, on diffuse directement.</dd></dl>
+      <details class="saved"><summary>Saved for this epic</summary>
+        <ul>
+          <li>Journaliser chaque offre de course (à qui, favori ou diffusion, réponse) pour mesurer <a class="ref" href="#okr-5" data-tip="Livreur recommandé" aria-label="OKR-5 : Livreur recommandé">OKR-5</a>.</li>
+          <li>Le calcul actuel du plafond (<code>argent.ts</code>) refuse toute 12,5 kg payée en espèces avec une caution de 25 000 FCFA (<a class="ref" href="#oq-11" data-tip="Caution et plafond" aria-label="OQ-11 : Caution et plafond">OQ-11</a>).</li>
+          <li>Alerte sonore de nouvelle course ; badge « Client fidèle » si la commande vient d'une recommandation.</li>
+          <li>Écran QR plein écran ; rappel de la bouteille vide et du montant à remettre au gérant.</li>
+          <li>Le client fait sa vérification (capsule scellée, joint, aucune odeur) avant de scanner.</li>
+          <li>Client absent après 10 min et 2 appels.</li>
+        </ul>
+      </details>
+    </article>
+
+    <article class="epic" id="e06">
+      <div class="epic-head"><span class="idbadge" data-nolink>E06</span><h3>Retour au dépôt et clôture</h3></div>
+      <div class="epic-badges"><span class="tag soft">Minimum lançable</span></div>
+      <p>Le gérant réceptionne vides et espèces et clôture ; il récupère les pleines non livrées et clôture sans vente. Un écart ouvre un litige.</p>
+      <div class="done"><b>Fait quand</b> chaque bouteille sortie revient, en vide ou en pleine, ou part en litige.</div>
+      <dl><dt>OKRs</dt><dd><a class="ref" href="#okr-8" data-tip="Caisse juste" aria-label="OKR-8 : Caisse juste">OKR-8</a>, <a class="ref" href="#okr-9" data-tip="Pertes" aria-label="OKR-9 : Pertes">OKR-9</a></dd><dt>Dépend de</dt><dd><a class="ref" href="#e05" data-tip="Attribution, course et sortie au dépôt" aria-label="E05 : Attribution, course et sortie au dépôt">E05</a></dd></dl>
+      <details class="saved"><summary>Saved for this epic</summary>
+        <ul>
+          <li>Une action en 1 à 2 clics au plus, pour ne pas ralentir le commerce.</li>
+          <li>Validation double au retour : bouteille vide reçue et espèces encaissées.</li>
+          <li>Contrôle que le vide est de la même marque et du même format.</li>
+          <li>Un écart signalé fait passer la commande en <code>LITIGE</code> et le livreur en <code>BLOQUE</code>.</li>
+          <li>Pour une consigne, aucun vide à ramener : le gérant valide seulement la caisse ; la clôture automatique en Mobile Money est à confirmer <span class="hyp"><a class="ref" href="#a-12" data-tip="Hypothèse : clôture automatique d&#x27;une consigne" aria-label="A-12 : Hypothèse : clôture automatique d&#x27;une consigne">A-12</a></span>.</li>
+          <li>Historique journalier : bouteilles vendues et total encaissé.</li>
+        </ul>
+      </details>
+    </article>
+
+    <article class="epic" id="e07">
+      <div class="epic-head"><span class="idbadge" data-nolink>E07</span><h3>Journal, espèces et réconciliation</h3></div>
+      <div class="epic-badges"><span class="tag soft">Minimum lançable</span></div>
+      <p>Les écritures en partie double de chaque course : gaz dû au dépôt, gain du livreur, commission, caution. Puis le flux espèces et la réconciliation quotidienne entre journal et clôtures des gérants.</p>
+      <div class="done"><b>Fait quand</b> chaque franc d'une journée en espèces se retrouve dans le journal et chez les gérants.</div>
+      <dl><dt>OKRs</dt><dd><a class="ref" href="#okr-6" data-tip="Marge par commande" aria-label="OKR-6 : Marge par commande">OKR-6</a>, <a class="ref" href="#okr-8" data-tip="Caisse juste" aria-label="OKR-8 : Caisse juste">OKR-8</a></dd><dt>Dépend de</dt><dd><a class="ref" href="#e06" data-tip="Retour au dépôt et clôture" aria-label="E06 : Retour au dépôt et clôture">E06</a></dd></dl>
+      <details class="saved"><summary>Saved for this epic</summary>
+        <ul>
+          <li>Espèces : le livreur remet le prix du gaz au gérant ; la commission plateforme est débitée de son solde, qui peut devenir négatif.</li>
+          <li>Solde retirable = gains des courses clôturées − commissions des courses en espèces ; une course en litige bloque son gain ; la caution n'est jamais retirable.</li>
+          <li>Pendant le pilote, l'admin enregistre les gains versés à la main (<a class="ref" href="#oq-8" data-tip="Gains des livreurs pendant le pilote" aria-label="OQ-8 : Gains des livreurs pendant le pilote">OQ-8</a>).</li>
+        </ul>
+      </details>
+    </article>
+
+    <article class="epic out" id="e08">
+      <div class="epic-head"><span class="idbadge" data-nolink>E08</span><h3>Paiement Mobile Money</h3></div>
+      <div class="epic-badges"><span class="tag prop">Le plus incertain</span><span class="tag muted">Après le minimum lançable</span></div>
+      <p>L'encaissement Orange Money et MTN MoMo, le remboursement automatique, les reversements aux dépôts, et le rapprochement avec les relevés de l'agrégateur.</p>
+      <div class="done"><b>Fait quand</b> une commande payée par Mobile Money est encaissée, remboursée si annulée avant la sortie, et que le dépôt est payé.</div>
+      <dl><dt>OKRs</dt><dd><a class="ref" href="#okr-6" data-tip="Marge par commande" aria-label="OKR-6 : Marge par commande">OKR-6</a>, <a class="ref" href="#okr-8" data-tip="Caisse juste" aria-label="OKR-8 : Caisse juste">OKR-8</a></dd><dt>Dépend de</dt><dd><a class="ref" href="#e07" data-tip="Journal, espèces et réconciliation" aria-label="E07 : Journal, espèces et réconciliation">E07</a> et de l'agrégateur (<a class="ref" href="#oq-2" data-tip="Agrégateur Mobile Money" aria-label="OQ-2 : Agrégateur Mobile Money">OQ-2</a>)</dd></dl>
+      <details class="saved"><summary>Saved for this epic</summary>
+        <ul>
+          <li>Aucun moyen de paiement présélectionné ; numéro prérempli avec celui du compte, modifiable.</li>
+          <li>Remboursement automatique si annulation avant le retrait au dépôt, et pour une bouteille refusée (<a class="ref" href="#inv-8" data-tip="Bouteille refusée non facturée" aria-label="INV-8 : Bouteille refusée non facturée">INV-8</a>).</li>
+          <li>Reversement au dépôt du prix du gaz, selon <a class="ref" href="#oq-13" data-tip="Paiement des dépôts" aria-label="OQ-13 : Paiement des dépôts">OQ-13</a>.</li>
+        </ul>
+      </details>
+    </article>
+
+    <article class="epic" id="e09">
+      <div class="epic-head"><span class="idbadge" data-nolink>E09</span><h3>Supervision admin</h3></div>
+      <div class="epic-badges"><span class="tag soft">Minimum lançable</span></div>
+      <p>Le poste de contrôle de l'admin :</p>
+      <ul>
+        <li>les alertes d'escalade ;</li>
+        <li>l'arbitrage des litiges, avec saisie de caution au profit du dépôt ou décision en faveur du livreur, et levée du blocage ;</li>
+        <li>l'audit des actions ;</li>
+        <li>le tableau des OKRs du pilote.</li>
+      </ul>
+      <div class="done"><b>Fait quand</b> chaque litige ouvert pendant le pilote est tranché avec un motif et que chaque OKR s'affiche.</div>
+      <dl><dt>OKRs</dt><dd><a class="ref" href="#okr-9" data-tip="Pertes" aria-label="OKR-9 : Pertes">OKR-9</a> ; affiche tous les OKRs.</dd><dt>Dépend de</dt><dd><a class="ref" href="#e07" data-tip="Journal, espèces et réconciliation" aria-label="E07 : Journal, espèces et réconciliation">E07</a></dd></dl>
+    </article>
+
+    <article class="epic out" id="e10">
+      <div class="epic-head"><span class="idbadge" data-nolink>E10</span><h3>Fidélité</h3></div>
+      <div class="epic-badges"><span class="tag muted">Après le minimum lançable</span></div>
+      <p>Le client note sa livraison et recommande son livreur pour cette adresse ; le favori reçoit en premier la commande suivante.</p>
+      <div class="done"><b>Fait quand</b> une deuxième commande d'une adresse part d'abord vers son livreur recommandé.</div>
+      <dl><dt>OKRs</dt><dd><a class="ref" href="#okr-4" data-tip="Réachat" aria-label="OKR-4 : Réachat">OKR-4</a>, <a class="ref" href="#okr-5" data-tip="Livreur recommandé" aria-label="OKR-5 : Livreur recommandé">OKR-5</a></dd><dt>Dépend de</dt><dd><a class="ref" href="#e05" data-tip="Attribution, course et sortie au dépôt" aria-label="E05 : Attribution, course et sortie au dépôt">E05</a></dd></dl>
+    </article>
+
+    <article class="epic out" id="e11">
+      <div class="epic-head"><span class="idbadge" data-nolink>E11</span><h3>Retraits livreur</h3></div>
+      <div class="epic-badges"><span class="tag muted">Plus tard</span><span class="hyp"><a class="ref" href="#a-7" data-tip="Hypothèse : liste du « plus tard »" aria-label="A-7 : Hypothèse : liste du « plus tard »">A-7</a></span></div>
+      <p>Le livreur retire ses gains vers Orange Money ou MTN.</p>
+      <div class="done"><b>Fait quand</b> un livreur retire son solde sans intervention de l'admin.</div>
+      <dl><dt>OKRs</dt><dd>Fait bouger la rétention des livreurs.</dd><dt>Dépend de</dt><dd><a class="ref" href="#e08" data-tip="Paiement Mobile Money" aria-label="E08 : Paiement Mobile Money">E08</a> et d'un agrégateur capable d'envoyer de l'argent.</dd></dl>
+      <details class="saved"><summary>Saved for this epic</summary>
+        <ul>
+          <li>Un autre numéro doit être au nom du livreur ; confirmation par code secret ; frais de retrait paramétrés selon le contrat de l'agrégateur.</li>
+        </ul>
+      </details>
+    </article>
+  </div>
+</section>
+
+<!-- ============ 8 ============ -->
+<section id="deferred-decisions-and-risks" aria-labelledby="h-oq">
+  <span class="sec-label">Deferred decisions and risks</span>
+  <h2 id="h-oq">8. Décisions différées et risques</h2>
+  <h3 style="margin-top:8px">Questions ouvertes</h3>
+  <p>Surlignées : le chemin critique fixé par la carte des epics (<a class="ref" href="#oq-2" data-tip="Agrégateur Mobile Money" aria-label="OQ-2 : Agrégateur Mobile Money">OQ-2</a>, <a class="ref" href="#oq-3" data-tip="Cadre réglementaire" aria-label="OQ-3 : Cadre réglementaire">OQ-3</a>, <a class="ref" href="#oq-5" data-tip="Économie de la commande" aria-label="OQ-5 : Économie de la commande">OQ-5</a>, <a class="ref" href="#oq-11" data-tip="Caution et plafond" aria-label="OQ-11 : Caution et plafond">OQ-11</a>, à lancer dès maintenant).</p>
+  <div class="filters" role="group" aria-label="Filtrer les questions par échéance" data-nolink>
+    <button type="button" data-filter="all" aria-pressed="true">Toutes</button>
+    <button type="button" data-filter="e02" aria-pressed="false">Avant E02</button>
+    <button type="button" data-filter="e03" aria-pressed="false">Avant E03</button>
+    <button type="button" data-filter="e04" aria-pressed="false">Avant E04</button> <button type="button" data-filter="e0405" aria-pressed="false">Avant E05</button>
+    <button type="button" data-filter="e07" aria-pressed="false">Avant E07</button>
+    <button type="button" data-filter="e08" aria-pressed="false">Avant E08</button>
+    <button type="button" data-filter="launch" aria-pressed="false">Avant le lancement</button>
+    <button type="button" data-filter="other" aria-pressed="false">Autres échéances</button>
+    <button type="button" data-filter="crit" aria-pressed="false">Chemin critique</button>
+  </div>
+  <p class="oq-count" id="oq-count" aria-live="polite">15 questions affichées.</p>
+  <div class="table-wrap">
+    <table class="wide oq-table">
+      <thead><tr><th scope="col">Id</th><th scope="col">Décision ou question</th><th scope="col">Qui tranche</th><th scope="col">Pour quand</th></tr></thead>
+      <tbody>
+        <tr id="oq-1" data-when="e02"><th scope="row" data-nolink>OQ-1 — Pilote concret</th><td>Ville, quartier, équipe qui construit, date de lancement</td><td>Porteur du projet</td><td><span class="when">Avant <a class="ref" href="#e02" data-tip="Réseau, stock et tarifs" aria-label="E02 : Réseau, stock et tarifs">E02</a></span></td></tr>
+        <tr id="oq-2" class="crit" data-when="e08 crit"><th scope="row" data-nolink>OQ-2 — Agrégateur Mobile Money <span class="tag danger">chemin critique</span></th><td>Campay, CinetPay, Notch Pay ou autre : encaissement, reversements, envois, vérification du titulaire, frais réels</td><td>Porteur du projet, avec un juriste</td><td><span class="when">Avant <a class="ref" href="#e08" data-tip="Paiement Mobile Money" aria-label="E08 : Paiement Mobile Money">E08</a></span></td></tr>
+        <tr id="oq-3" class="crit" data-when="e04 e08 crit"><th scope="row" data-nolink>OQ-3 — Cadre réglementaire <span class="tag danger">chemin critique</span></th><td>À vérifier : encaissement pour le compte de tiers, détention de cautions, agrément de distribution du GPL, transport de bouteilles à moto, TVA sur commission, protection et hébergement des données au Cameroun</td><td>Porteur du projet, avec un juriste</td><td><span class="when">Avant <a class="ref" href="#e04" data-tip="Inscription des livreurs" aria-label="E04 : Inscription des livreurs">E04</a> et <a class="ref" href="#e08" data-tip="Paiement Mobile Money" aria-label="E08 : Paiement Mobile Money">E08</a></span></td></tr>
+        <tr id="oq-4" data-when="launch"><th scope="row" data-nolink>OQ-4 — Fournisseur SMS</th><td>Délivrabilité réelle chez Orange et MTN, coût par SMS</td><td>Porteur du projet</td><td><span class="when">Avant le lancement</span></td></tr>
+        <tr id="oq-5" class="crit" data-when="e02 crit"><th scope="row" data-nolink>OQ-5 — Économie de la commande <span class="tag danger">chemin critique</span></th><td>Les frais Mobile Money portent sur tout le panier ; avec 250 FCFA de commission, la marge est probablement négative. Leviers : encaisser seulement les frais de livraison (gaz payé au dépôt), frais de service, commission dépôt, minimum de commande, hausse des frais de livraison</td><td>Porteur du projet</td><td><span class="when">Avant <a class="ref" href="#e02" data-tip="Réseau, stock et tarifs" aria-label="E02 : Réseau, stock et tarifs">E02</a> (tarifs)</span></td></tr>
+        <tr id="oq-6" data-when="other"><th scope="row" data-nolink>OQ-6 — Format 35 kg</th><td>Caution renforcée, livreur dédié ou hors pilote</td><td>Porteur du projet</td><td><span class="when">Avant d'ouvrir le 35 kg</span></td></tr>
+        <tr id="oq-7" data-when="launch"><th scope="row" data-nolink>OQ-7 — Assurance</th><td>Responsabilité en cas d'accident lié au gaz pendant ou après une livraison ; assurance et permis des livreurs</td><td>Porteur du projet, avec un assureur</td><td><span class="when">Avant le lancement</span></td></tr>
+        <tr id="oq-8" data-when="e07"><th scope="row" data-nolink>OQ-8 — Gains des livreurs pendant le pilote</th><td>Versement manuel par l'admin (rythme, canal) ou retraits automatiques (<a class="ref" href="#e11" data-tip="Retraits livreur (plus tard)" aria-label="E11 : Retraits livreur (plus tard)">E11</a>)</td><td>Porteur du projet</td><td><span class="when">Avant <a class="ref" href="#e07" data-tip="Journal, espèces et réconciliation" aria-label="E07 : Journal, espèces et réconciliation">E07</a></span></td></tr>
+        <tr id="oq-9" data-when="other"><th scope="row" data-nolink>OQ-9 — Délais d'escalade</th><td>Ajuster les valeurs de l'architecture §4.3 après observation</td><td>Porteur du projet</td><td><span class="when">Après 4 semaines de pilote</span></td></tr>
+        <tr id="oq-10" data-when="launch"><th scope="row" data-nolink>OQ-10 — Durée du pilote</th><td>Au moins 13 semaines pour lire <a class="ref" href="#okr-4" data-tip="Réachat" aria-label="OKR-4 : Réachat">OKR-4</a> ; date de fin</td><td>Porteur du projet</td><td><span class="when">Avant le lancement</span></td></tr>
+        <tr id="oq-11" class="crit" data-when="e04 e0405 crit"><th scope="row" data-nolink>OQ-11 — Caution et plafond <span class="tag danger">chemin critique</span></th><td>Le plafond additionne la bouteille confiée (24 160 FCFA en 12,5 kg) et les espèces à reverser : une caution de 25 000 FCFA bloque toute 12,5 kg en espèces. Options : caution plus haute, plafond sur la plus grande des deux valeurs, consigne en Mobile Money seulement</td><td>Porteur du projet</td><td><span class="when">Avant <a class="ref" href="#e04" data-tip="Inscription des livreurs" aria-label="E04 : Inscription des livreurs">E04</a> et <a class="ref" href="#e05" data-tip="Attribution, course et sortie au dépôt" aria-label="E05 : Attribution, course et sortie au dépôt">E05</a></span></td></tr>
+        <tr id="oq-12" data-when="e08"><th scope="row" data-nolink>OQ-12 — Commande avant paiement</th><td>La machine à états démarre au paiement réussi, mais un paiement est rattaché à une commande : où vit une commande dont le Mobile Money est en attente, échoue ou expire ?</td><td><a class="ref" href="#e08" data-tip="Paiement Mobile Money" aria-label="E08 : Paiement Mobile Money">E08</a>, avec <a class="ref" href="#e03" data-tip="Commande client" aria-label="E03 : Commande client">E03</a></td><td><span class="when">Avant <a class="ref" href="#e08" data-tip="Paiement Mobile Money" aria-label="E08 : Paiement Mobile Money">E08</a></span></td></tr>
+        <tr id="oq-13" data-when="e08"><th scope="row" data-nolink>OQ-13 — Paiement des dépôts</th><td>Quand et comment le dépôt reçoit le prix du gaz encaissé en Mobile Money, et qui paie les frais de reversement</td><td>Porteur du projet, avec les dépôts</td><td><span class="when">Avant <a class="ref" href="#e08" data-tip="Paiement Mobile Money" aria-label="E08 : Paiement Mobile Money">E08</a></span></td></tr>
+        <tr id="oq-14" data-when="e03"><th scope="row" data-nolink>OQ-14 — Frais d'annulation</th><td>Garder la retenue de 30 % des frais de livraison après acceptation (présente dans le code, absente des documents) ?</td><td>Porteur du projet</td><td><span class="when">Avant <a class="ref" href="#e03" data-tip="Commande client" aria-label="E03 : Commande client">E03</a></span></td></tr>
+        <tr id="oq-15" data-when="e03"><th scope="row" data-nolink>OQ-15 — Horaires des dépôts</th><td>Commandes hors des heures d'ouverture : refusées, ou différées ?</td><td>Porteur du projet</td><td><span class="when">Avant <a class="ref" href="#e03" data-tip="Commande client" aria-label="E03 : Commande client">E03</a></span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Risques</h3>
+  <div class="table-wrap">
+    <table class="wide">
+      <thead><tr><th scope="col">Risque</th><th scope="col">Ce qui est fait</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Marge négative <span style="font-weight:400">: les frais Mobile Money sur le prix du gaz dépassent la commission.</span></th><td><a class="ref" href="#okr-6" data-tip="Marge par commande" aria-label="OKR-6 : Marge par commande">OKR-6</a> le mesure dès la première commande ; ouverture en espèces ; <a class="ref" href="#oq-5" data-tip="Économie de la commande" aria-label="OQ-5 : Économie de la commande">OQ-5</a>.</td></tr>
+        <tr><th scope="row">Plafond de caution bloquant <span style="font-weight:400">: les commandes les plus courantes refusées.</span></th><td><a class="ref" href="#oq-11" data-tip="Caution et plafond" aria-label="OQ-11 : Caution et plafond">OQ-11</a> à trancher avant <a class="ref" href="#e04" data-tip="Inscription des livreurs" aria-label="E04 : Inscription des livreurs">E04</a> et <a class="ref" href="#e05" data-tip="Attribution, course et sortie au dépôt" aria-label="E05 : Attribution, course et sortie au dépôt">E05</a>.</td></tr>
+        <tr><th scope="row">Dépôt mal payé <span style="font-weight:400">: un dépôt sans reversement clair quitte le partenariat.</span></th><td><a class="ref" href="#oq-13" data-tip="Paiement des dépôts" aria-label="OQ-13 : Paiement des dépôts">OQ-13</a> ; le pilote ouvre en espèces, où le gérant encaisse lui-même.</td></tr>
+        <tr><th scope="row">Pas assez de livreurs <span style="font-weight:400">: 5 à 8 livreurs doivent verser une caution avant de gagner quoi que ce soit, puis gagner assez.</span></th><td>Contre-indicateurs de gain et de rétention ; caution à 50 % en réserve.</td></tr>
+        <tr><th scope="row">Pointe de demande <span style="font-weight:400">: le soir, trop peu de livreurs pour accepter vite.</span></th><td><a class="ref" href="#okr-2" data-tip="Délai d&#x27;acceptation" aria-label="OKR-2 : Délai d&#x27;acceptation">OKR-2</a> suit le 90e centile en pointe ; recruter selon ce qu'on observe.</td></tr>
+        <tr><th scope="row">Le gérant décroche <span style="font-weight:400">: s'il ne valide pas vite, les courses bloquent.</span></th><td>Escalade à 10 min (<a class="ref" href="#e05" data-tip="Attribution, course et sortie au dépôt" aria-label="E05 : Attribution, course et sortie au dépôt">E05</a>) ; interface en 1 à 2 gestes (<a class="ref" href="#e06" data-tip="Retour au dépôt et clôture" aria-label="E06 : Retour au dépôt et clôture">E06</a>).</td></tr>
+        <tr><th scope="row">Connectivité faible <span style="font-weight:400">: commandes ou validations perdues en route.</span></th><td>Idempotence et rechargement après coupure (<a class="ref" href="#inv-4" data-tip="Argent exact" aria-label="INV-4 : Argent exact">INV-4</a>) ; code de secours (<a class="ref" href="#inv-5" data-tip="Preuve de livraison" aria-label="INV-5 : Preuve de livraison">INV-5</a>).</td></tr>
+        <tr><th scope="row">Fraude livreur <span style="font-weight:400">: fuite avec une bouteille ou des espèces.</span></th><td>Plafond de caution (<a class="ref" href="#inv-2" data-tip="Plafond de caution" aria-label="INV-2 : Plafond de caution">INV-2</a>), sortie validée (<a class="ref" href="#inv-1" data-tip="Pas de sortie sans gérant" aria-label="INV-1 : Pas de sortie sans gérant">INV-1</a>), blocage sur écart (<a class="ref" href="#e06" data-tip="Retour au dépôt et clôture" aria-label="E06 : Retour au dépôt et clôture">E06</a>), saisie motivée (<a class="ref" href="#inv-9" data-tip="Décisions d&#x27;argent motivées" aria-label="INV-9 : Décisions d&#x27;argent motivées">INV-9</a>).</td></tr>
+        <tr><th scope="row">Pénurie de GPL ou rupture au dépôt</th><td>Stock disponible / épuisé (<a class="ref" href="#e02" data-tip="Réseau, stock et tarifs" aria-label="E02 : Réseau, stock et tarifs">E02</a>) ; annulations pour rupture suivies.</td></tr>
+        <tr><th scope="row">Accident lié au gaz <span style="font-weight:400">: responsabilité de la plateforme.</span></th><td>Contrôle de la bouteille par le client avant validation ; <a class="ref" href="#oq-7" data-tip="Assurance" aria-label="OQ-7 : Assurance">OQ-7</a>.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============ 9 ============ -->
+<section id="assumptions" aria-labelledby="h-assume">
+  <span class="sec-label">Assumptions</span>
+  <h2 id="h-assume">9. Hypothèses à confirmer</h2>
+  <p class="assume-intro">Le porteur du projet a validé ce document « tel quel », en mode rapide, <strong>sans confirmer chacun des points suivants un par un</strong>. Tant qu'ils ne sont pas confirmés, traitez-les comme des hypothèses de travail.</p>
+  <ul class="assumptions">
+    <li id="a-1"><div class="head"><span class="hyp" data-nolink>A-1</span><strong>Détail de la galère</strong></div>Trajet, ruptures, portage, méfiance envers un livreur inconnu ; et qui en souffre le plus.<span class="where">Concerne : <a href="#problem-and-users">Problème et utilisateurs</a></span></li>
+    <li id="a-2"><div class="head"><span class="hyp" data-nolink>A-2</span><strong>Professionnels hors cible</strong></div><span class="where">Concerne : <a href="#problem-and-users">Problème et utilisateurs</a>, <a href="#scope-and-non-goals">Périmètre</a></span></li>
+    <li id="a-3"><div class="head"><span class="hyp" data-nolink>A-3</span><strong>Toutes les cibles chiffrées</strong></div>D'<a class="ref" href="#okr-1" data-tip="Délai de livraison" aria-label="OKR-1 : Délai de livraison">OKR-1</a> à <a class="ref" href="#okr-9" data-tip="Pertes" aria-label="OKR-9 : Pertes">OKR-9</a> et des contre-indicateurs.<span class="where">Concerne : <a href="#okrs">OKRs</a></span></li>
+    <li id="a-4"><div class="head"><span class="hyp" data-nolink>A-4</span><strong>Règle de succès du pilote</strong></div><span class="where">Concerne : <a href="#regle-succes">OKRs, règle de succès</a></span></li>
+    <li id="a-5"><div class="head"><span class="hyp" data-nolink>A-5</span><strong>Formats 6 et 12,5 kg seulement</strong></div>Pour le pilote.<span class="where">Concerne : <a href="#scope-and-non-goals">Périmètre</a></span></li>
+    <li id="a-6"><div class="head"><span class="hyp" data-nolink>A-6</span><strong>Minimum lançable en espèces</strong></div>Avec <a class="ref" href="#e01" data-tip="Comptes et accès" aria-label="E01 : Comptes et accès">E01</a>–<a class="ref" href="#e07" data-tip="Journal, espèces et réconciliation" aria-label="E07 : Journal, espèces et réconciliation">E07</a> et <a class="ref" href="#e09" data-tip="Supervision admin" aria-label="E09 : Supervision admin">E09</a>.<span class="where">Concerne : <a href="#minimum-lancable">Périmètre</a>, <a href="#epic-map">Carte des epics</a></span></li>
+    <li id="a-7"><div class="head"><span class="hyp" data-nolink>A-7</span><strong>Liste du « plus tard »</strong></div>Dont <a class="ref" href="#e11" data-tip="Retraits livreur (plus tard)" aria-label="E11 : Retraits livreur (plus tard)">E11</a>.<span class="where">Concerne : <a href="#scope-and-non-goals">Périmètre</a></span></li>
+    <li id="a-8"><div class="head"><span class="hyp" data-nolink>A-8</span><strong>Invariants proposés</strong></div><a class="ref" href="#inv-2" data-tip="Plafond de caution" aria-label="INV-2 : Plafond de caution">INV-2</a>, <a class="ref" href="#inv-5" data-tip="Preuve de livraison" aria-label="INV-5 : Preuve de livraison">INV-5</a>, <a class="ref" href="#inv-7" data-tip="Données personnelles protégées" aria-label="INV-7 : Données personnelles protégées">INV-7</a>, <a class="ref" href="#inv-8" data-tip="Bouteille refusée non facturée" aria-label="INV-8 : Bouteille refusée non facturée">INV-8</a>, <a class="ref" href="#inv-9" data-tip="Décisions d&#x27;argent motivées" aria-label="INV-9 : Décisions d&#x27;argent motivées">INV-9</a>, <a class="ref" href="#inv-10" data-tip="Tarifs paramétrés" aria-label="INV-10 : Tarifs paramétrés">INV-10</a>, <a class="ref" href="#inv-11" data-tip="Prix figé et plafonné" aria-label="INV-11 : Prix figé et plafonné">INV-11</a> tels que formulés.<span class="where">Concerne : <a href="#invariants">Invariants</a></span></li>
+    <li id="a-9"><div class="head"><span class="hyp" data-nolink>A-9</span><strong>Personnes des parcours</strong></div>Fictives.<span class="where">Concerne : <a href="#journeys">Parcours</a></span></li>
+    <li id="a-10"><div class="head"><span class="hyp" data-nolink>A-10</span><strong>Découpage en 11 epics, dépendances et ordre</strong></div><a class="ref" href="#e02" data-tip="Réseau, stock et tarifs" aria-label="E02 : Réseau, stock et tarifs">E02</a> en premier.<span class="where">Concerne : <a href="#epic-map">Carte des epics</a></span></li>
+    <li id="a-11"><div class="head"><span class="hyp" data-nolink>A-11</span><strong>Versement de la caution</strong></div>En espèces à l'admin ou par Mobile Money pendant le pilote.<span class="where">Concerne : <a class="ref" href="#e04" data-tip="Inscription des livreurs" aria-label="E04 : Inscription des livreurs">E04</a></span></li>
+    <li id="a-12"><div class="head"><span class="hyp" data-nolink>A-12</span><strong>Clôture automatique d'une consigne payée en Mobile Money</strong></div>(machine à états) plutôt que validation de caisse par le gérant (PRD v1.0).<span class="where">Concerne : <a class="ref" href="#e06" data-tip="Retour au dépôt et clôture" aria-label="E06 : Retour au dépôt et clôture">E06</a></span></li>
+  </ul>
+</section>
+
+<footer>PRD GazExpress MVP · version 1.4.0 · statut final · 2 décembre 2026. Vue HTML générée depuis <code>prd-gazexpress-mvp.md</code>, qui reste la source de vérité.</footer>
+</main>
+</div>
+
+<script>
+(function(){
+  // Filtre des questions ouvertes
+  var buttons = document.querySelectorAll('.filters button');
+  var rows = document.querySelectorAll('.oq-table tbody tr');
+  var count = document.getElementById('oq-count');
+  function apply(f){
+    var n = 0;
+    rows.forEach(function(r){
+      var tags = (r.getAttribute('data-when') || '').split(' ');
+      var show = f === 'all' || tags.indexOf(f) !== -1;
+      r.hidden = !show;
+      if (show) n++;
+    });
+    buttons.forEach(function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-filter') === f ? 'true' : 'false'); });
+    count.textContent = n + (n > 1 ? ' questions affichées.' : ' question affichée.');
+  }
+  buttons.forEach(function(b){ b.addEventListener('click', function(){ apply(b.getAttribute('data-filter')); }); });
+  // Un lien vers une question masquée réinitialise le filtre
+  function revealTarget(){
+    var id = location.hash.slice(1);
+    var el = id && document.getElementById(id);
+    if (el && el.hidden) { apply('all'); el.scrollIntoView(); }
+  }
+  window.addEventListener('hashchange', revealTarget);
+
+  // Sommaire actif
+  var links = document.querySelectorAll('.toc a');
+  var map = {};
+  links.forEach(function(a){ map[a.getAttribute('href').slice(1)] = a; });
+  if ('IntersectionObserver' in window) {
+    var obs = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if (e.isIntersecting) {
+          links.forEach(function(a){ a.classList.remove('active'); a.removeAttribute('aria-current'); });
+          var a = map[e.target.id];
+          if (a) {
+            a.classList.add('active'); a.setAttribute('aria-current', 'true');
+            if (window.matchMedia('(max-width:900px)').matches && a.scrollIntoView) {
+              var nav = a.closest('ol'); nav.scrollLeft = a.offsetLeft - 16;
+            }
+          }
+        }
+      });
+    }, { rootMargin: '-20% 0px -70% 0px' });
+    Object.keys(map).forEach(function(id){ var s = document.getElementById(id); if (s) obs.observe(s); });
+  }
+})();
+</script>
+</body>
+</html>
